@@ -4,7 +4,7 @@
 
 > A digital skill-verification and career-roadmap platform connecting Bangladeshi university students with real entry-level job requirements and structured weekly learning plans.
 
-Gontobbo, is an Edtech career-readiness platform built for **Aethermind 2026** (Track **2.6 Education (Edtech)**, aligned with **UN SDG Goal 4, Target 4.4**). It combines CV & portfolio intake, short skill verification checks, custom gap scoring against public Bangladeshi job postings, and week-by-week learning roadmaps using free resources.
+Gontobbo is an Edtech career-readiness platform built for **Aethermind 2026** (Track **2.6 Education (Edtech)**, aligned with **UN SDG Goal 4, Target 4.4**). It combines CV & portfolio intake, short skill verification checks, custom gap scoring against public Bangladeshi job postings, and week-by-week learning roadmaps using free resources.
 
 ## The Problem
 
@@ -16,13 +16,13 @@ Gontobbo addresses this gap by verifying what a student can actually do and turn
 
 Gontobbo creates one structured flow where students can:
 
-* Upload their CV and attach GitHub, portfolio, or project evidence links
-* Choose a target job role (such as Junior Web Developer, Data Analyst, or Digital Marketer)
-* Rate their own proficiency and complete a short 3–5 question skill check per listed skill
-* Compare verified skills against requirements gathered from public Bangladeshi job postings
-* Classify each skill as **Strong**, **Partial**, or **Missing** using custom scoring logic (preventing CV padding)
-* Follow a week-by-week learning roadmap built around free learning resources
-* Track closed skill gaps and ongoing progress over time
+- Upload their CV and attach GitHub, portfolio, or project evidence links
+- Choose a target job role (such as Junior Web Developer, Data Analyst, or Digital Marketer)
+- Rate their own proficiency and complete a short 3–5 question skill check per listed skill
+- Compare verified skills against requirements gathered from public Bangladeshi job postings
+- Classify each skill as **Strong**, **Partial**, or **Missing** using custom scoring logic (preventing CV padding)
+- Follow a week-by-week learning roadmap built around free learning resources
+- Track closed skill gaps and ongoing progress over time
 
 ## Product Experience
 
