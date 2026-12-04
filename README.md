@@ -46,7 +46,6 @@ flowchart LR
     E[(BD Job Postings Dataset)] --> D
     D --> F[Weekly Roadmap & Progress]
     D --> G[(Database & APIs - Dec 11+)]
-```[cite: 5, 6, 7, 22]
 
 ## Submission & AI Disclosure
 
