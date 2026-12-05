@@ -46,4 +46,13 @@ flowchart LR
     E[(BD Job Postings Dataset)] --> D
     D --> F[Weekly Roadmap & Progress]
     D --> G[(Database & APIs - Dec 11+)]
+```
 
+
+## Submission & AI Disclosure
+
+- **7-Slide Pitch Deck (PDF):** 
+- **3-Minute Pitch Video:** `https://www.youtube.com/watch?v=hB7CDrVnNCs`
+- **Deployed Frontend Mockup:** `https://animated-madeleine-5f1e2f.netlify.app/`
+- **AI Tools & Third-Party Tools Used:** ChatGPT/Gemini (copy & strategy), Tailwind CSS CDN, Mermaid.js
+- **License:** [MIT License](LICENSE)
