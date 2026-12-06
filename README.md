@@ -1,58 +1,53 @@
-# Gontobbo
+# Gontobbo: The Destination
 
 ## Verify. Bridge. Launch Your Career.
 
-> A digital skill-verification and career-roadmap platform connecting Bangladeshi university students with real entry-level job requirements and structured weekly learning plans.
+> A skill-verification and career-roadmap platform connecting Bangladeshi university students with entry-level job requirements and weekly learning plans.
 
-Gontobbo is an Edtech career-readiness platform built for **Aethermind 2026** (Track **2.6 Education (Edtech)**, aligned with **UN SDG Goal 4, Target 4.4**). It combines CV & portfolio intake, short skill verification checks, custom gap scoring against public Bangladeshi job postings, and week-by-week learning roadmaps using free resources.
+Built by **Team BuildNext, BRAC University** for **Aethermind 2026**, category **2.6 Education (Edtech)**, aligned with **UN SDG Target 4.4**.
+
+> **Round 1 status:** This is a static frontend mockup using sample data. It has no backend, database or AI model. CV parsing, task grading and job-data matching are planned for the build phase.
 
 ## The Problem
 
-Many university graduates in Bangladesh struggle to bridge the gap between classroom study and practical industry expectations. Students often do not know which exact skills their target roles require, how to prioritize what to learn first, or how to prove their actual capabilities beyond self-reported CV claims.
-
-Gontobbo addresses this gap by verifying what a student can actually do and turning missing skills into a clear, step-by-step study plan.
+Many university graduates in Bangladesh struggle to bridge the gap between classroom study and industry expectations. They often don't know which skills their target roles require, what to learn first, or how to prove their abilities beyond claims on a CV.
 
 ## Our Solution
 
-Gontobbo creates one structured flow where students can:
+The planned product lets students:
 
-- Upload their CV and attach GitHub, portfolio, or project evidence links
-- Choose a target job role (such as Junior Web Developer, Data Analyst, or Digital Marketer)
-- Rate their own proficiency and complete a short 3–5 question skill check per listed skill
-- Compare verified skills against requirements gathered from public Bangladeshi job postings
-- Classify each skill as **Strong**, **Partial**, or **Missing** using custom scoring logic (preventing CV padding)
-- Follow a week-by-week learning roadmap built around free learning resources
-- Track closed skill gaps and ongoing progress over time
+- Upload a CV and add GitHub or portfolio links
+- Choose a target role
+- Rate their skills and prove them through short quizzes and practical tasks
+- Compare results with requirements from public Bangladeshi job postings
+- See each skill as **Strong**, **Partial** or **Missing**
+- Follow a weekly roadmap built on free resources
+- Track progress as gaps close
 
-## Product Experience
+## What the Mockup Shows
 
-### CV Upload & Role Selection
-Students upload their CV, add portfolio or GitHub links, and select their target role to establish a baseline profile and role context.
+- Three sample roles: Junior Web Developer, Data Analyst and Digital Marketer
+- CV upload screen with sample "Skills found in your CV"
+- A ready screen, then 4 questions and 3 practical tasks (20-minute timer)
+- Skill gap view, weekly roadmap and progress dashboard
+- English and Bangla interface
 
-### Skill Check & Verification
-For each listed skill, students provide a self-rating and complete a concise 3–5 question check so claims are tested rather than taken at face value.
+Task results are placeholders. Answers to tasks are not checked.
 
-### Skill Gap Analysis
-Results are benchmarked against job requirements from public Bangladeshi job postings and grouped into **Strong** (listed, passed check, backed by evidence), **Partial** (listed, but weak on check or missing evidence), and **Missing** (needed for the role, not listed).
+## Submission Links
 
-### Weekly Roadmap & Progress
-Students receive a week-by-week roadmap with free resources to close **Partial** and **Missing** skills, alongside a dashboard to track completed milestones.
+- **Pitch Deck (PDF):** [View](https://drive.google.com/file/d/1geq-xaDrPYsyevCQPt31yHdpFPVRPm73/view?usp=sharing)
+- **Pitch Video (YouTube):** [Watch](https://www.youtube.com/watch?v=gCxMN1h_QfU)
+- **Live Mockup:** [Open](https://gontobbo-destination.netlify.app/)
 
-```mermaid
-flowchart LR
-    A[Student / CV & Links] --> B[Frontend Web App]
-    B --> C[Skill Check & Self-Rating Module]
-    C --> D[Custom Gap Scoring Engine]
-    E[(BD Job Postings Dataset)] --> D
-    D --> F[Weekly Roadmap & Progress]
-    D --> G[(Database & APIs - Dec 11+)]
-```
+## AI and Third-Party Tools
 
+- Claude: frontend code
+- ChatGPT / Gemini: copy and strategy
+- Tailwind CSS (CDN)
+- Google Fonts
+- Netlify: hosting
 
-## Submission & AI Disclosure
+## License
 
-- **7-Slide Pitch Deck (PDF):** [View Pitch Deck (PDF)]()
-- **3-Minute Pitch Video:** [Watch Pitch Video (YouTube)]()
-- **Deployed Frontend Mockup:** [Open Live Prototype](https://teal-dasik-e2ffd9.netlify.app/)
-- **AI Tools & Third-Party Tools Used:** ChatGPT/Gemini (copy & strategy), Tailwind CSS CDN, Mermaid.js
-- **License:** [MIT License](LICENSE)
+[MIT License](LICENSE)
