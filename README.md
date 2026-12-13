@@ -40,7 +40,9 @@ Task results are placeholders. Answers to tasks are not checked.
   - Role: Frontend lead
 - **Sumona Chowdhury** [sumona-c](https://github.com/sumona-c)
   - Role: Backend lead
-blaaah
+- **Anila Afrin**
+[airinsultana3098-boop](https://github.com/airinsultana3098-boop)
+  - Role: Data and content
 
 ## Submission Links
 
