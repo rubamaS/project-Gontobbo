@@ -37,12 +37,13 @@ Task results are placeholders. Answers to tasks are not checked.
 ## Team composition and roles
 
 - **Rubama Samad Roza** [rubamaS](https://github.com/rubamaS)
-  - Role: Frontend
+  - Role: Frontend lead
 - **Sumona Chowdhury** [sumona-c](https://github.com/sumona-c)
   - Role: Backend lead
-- **Anila Afrin**
-[airinsultana3098-boop](https://github.com/airinsultana3098-boop)
-  -Role: Data and content 
+- **Anila Afrin**[airinsultana3098-boop](https://github.com/airinsultana3098-boop)
+  - Role: Data and content
+- **Musfirat Maliha Murchhona** [Murchhona18](https://github.com/Murchhona18)
+  - Role: Business and testing
 
 ## Submission Links
 
