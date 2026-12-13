@@ -34,6 +34,12 @@ The planned product lets students:
 
 Task results are placeholders. Answers to tasks are not checked.
 
+## Team composition and roles
+
+- **Rubama Samad Roza** [rubamaS](https://github.com/rubamaS)
+  - Role: 
+
+
 ## Submission Links
 
 - **Pitch Deck (PDF):** [View](https://drive.google.com/file/d/1geq-xaDrPYsyevCQPt31yHdpFPVRPm73/view?usp=sharing)
