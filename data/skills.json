@@ -1,0 +1,24 @@
+{
+  "Junior Web Developer": {
+    "ads_analysed": 5,
+    "skills": [
+      {"skill": "MySQL", "ads_mentioning": 2},
+      {"skill": "PHP", "ads_mentioning": 2},
+      {"skill": "PostgreSQL", "ads_mentioning": 1},
+      {"skill": "Git", "ads_mentioning": 1},
+      {"skill": "GitHub", "ads_mentioning": 1},
+      {"skill": "HTML", "ads_mentioning": 1},
+      {"skill": "CSS", "ads_mentioning": 1},
+      {"skill": "JavaScript", "ads_mentioning": 1},
+      {"skill": "WordPress", "ads_mentioning": 1},
+      {"skill": "Angular", "ads_mentioning": 1},
+      {"skill": "Node.js", "ads_mentioning": 1},
+      {"skill": "Python", "ads_mentioning": 1},
+      {"skill": "SQL", "ads_mentioning": 1},
+      {"skill": "NoSQL", "ads_mentioning": 1},
+      {"skill": "Backend development", "ads_mentioning": 1},
+      {"skill": "APIs", "ads_mentioning": 1},
+      {"skill": "Web applications", "ads_mentioning": 1}
+    ]
+  }
+}
