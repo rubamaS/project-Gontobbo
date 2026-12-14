@@ -40,8 +40,7 @@ Task results are placeholders. Answers to tasks are not checked.
   - Role: Frontend lead
 - **Sumona Chowdhury** [sumona-c](https://github.com/sumona-c)
   - Role: Backend lead
-- **Anila Afrin**
-[airinsultana3098-boop](https://github.com/airinsultana3098-boop)
+- **Anila Afrin** [airinsultana3098-boop](https://github.com/airinsultana3098-boop)
   - Role: Data and content
 - **Musfirat Maliha Murchhona** [Murchhona18](https://github.com/Murchhona18)
   - Role: Business and testing
@@ -59,6 +58,12 @@ Task results are placeholders. Answers to tasks are not checked.
 - Tailwind CSS (CDN)
 - Google Fonts
 - Netlify: hosting
+## Our Dataset
+
+- `data/jobs.csv`: public Bangladeshi job ads (BDJobs, LinkedIn) for Junior Web Developer, with the skills each requires. Currently 5 ads, growing to 30–50.
+- `data/skills.json`: skill frequency by role, used for the Strong / Partial / Missing comparison
+
+Collected manually by the team in December 2026.
 
 ## License
 
