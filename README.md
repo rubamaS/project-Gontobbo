@@ -53,11 +53,14 @@ Task results are placeholders. Answers to tasks are not checked.
 
 ## AI and Third-Party Tools
 
-- Claude: frontend code
+- Claude: frontend code, backend setup guidance and code help
 - ChatGPT / Gemini: copy and strategy
 - Tailwind CSS (CDN)
 - Google Fonts
 - Netlify: hosting
+- Java 17 (Eclipse Temurin JDK)
+- Spring Boot (Spring Web), project generated with Spring Initializr (start.spring.io)
+- Apache Maven
 ## Our Dataset
 
 - `data/jobs.csv`: public Bangladeshi job ads (BDJobs, LinkedIn) for Junior Web Developer, with the skills each requires. Currently 5 ads, growing to 30–50.
