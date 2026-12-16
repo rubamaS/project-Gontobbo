@@ -16,6 +16,29 @@
     } } } };
   </script>
   <style>
+    .experience-checkbox {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #d1d5db;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+}
+
+.experience-checkbox:checked {
+  background: #171717;
+  border-color: #171717;
+}
+
+.experience-checkbox:checked::after {
+  content: "✓";
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+}
     body { font-family: Inter, "Hind Siliguri", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#ece9fa; color:#2c2a4f; }
     h1, h2, h3 { font-family: "Space Grotesk", "Hind Siliguri", Inter, system-ui, sans-serif; }
     html[lang="bn"] body { font-family: "Hind Siliguri", Inter, system-ui, sans-serif; line-height: 1.7; }
@@ -191,6 +214,45 @@
               <select id="targetRole" onchange="setRole(this.value)"
                 class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-brand-400"></select>
             </div>
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 mt-4">
+
+  <h3 class="font-semibold text-base text-slate-900">
+    Filter by experience level
+  </h3>
+
+  <p class="text-sm text-slate-500 mt-3 mb-4">
+    Select one or more levels
+  </p>
+
+  <div id="experienceFilters" class="space-y-4"></div>
+
+  <div class="border-t border-slate-200 mt-5 pt-5">
+
+    <p id="selectedExperienceText"
+       class="text-sm text-slate-500 mb-4">
+      Selected: Entry
+    </p>
+
+    <button
+      onclick="clearExperienceFilters()"
+      class="w-full rounded-full border border-slate-300 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+      Clear filters
+    </button>
+
+  </div>
+</div>
+
+<div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+  <h3 class="font-bold text-sm text-slate-800">
+    Skills demanded by the job market
+  </h3>
+
+  <p id="marketSkillInfo" class="text-xs text-slate-500 mt-1">
+    Loading job market data...
+  </p>
+
+  <div id="marketSkills" class="flex flex-wrap gap-2 mt-3"></div>
+</div>
 
             <div>
               <span class="block text-xs font-semibold text-slate-500 mb-2" data-i18n="s1.skills">Required Industry Skills (BD Market Benchmark)</span>
@@ -612,6 +674,228 @@
     if (lang !== "en" && lang !== "bn") lang = "en";
 
     const $ = id => document.getElementById(id);
+  
+/* ---------- Experience Level Filters ---------- */
+
+const experienceOptions = [
+  "Entry",
+  "Mid",
+  "Senior",
+  "Unspecified"
+];
+
+// Entry selected by default, like the reference design
+let selectedExperienceLevels = ["Entry"];
+
+let marketJobs = [];
+
+// Load and parse CSV
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+
+  text = text.replace(/^\uFEFF/, "");
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+
+    if (char === '"') {
+      if (quoted && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (char === "," && !quoted) {
+      row.push(field.trim());
+      field = "";
+    } else if (char === "\n" && !quoted) {
+      row.push(field.trim());
+      if (row.some(v => v !== "")) rows.push(row);
+      row = [];
+      field = "";
+    } else if (char !== "\r") {
+      field += char;
+    }
+  }
+
+  row.push(field.trim());
+  if (row.some(v => v !== "")) rows.push(row);
+
+  const headers = rows.shift();
+
+  return rows.map(values => {
+    const job = {};
+
+    headers.forEach((header, index) => {
+      job[header.trim()] = values[index] || "";
+    });
+
+    return job;
+  });
+}
+
+// Load job data
+async function loadMarketJobs() {
+  try {
+    const response = await fetch("./data/jobs.csv");
+
+    if (!response.ok) {
+      throw new Error("Could not load jobs.csv");
+    }
+
+    marketJobs = parseCSV(await response.text());
+
+    renderExperienceFilters();
+    renderMarketSkills();
+
+  } catch (error) {
+    console.error(error);
+
+    $("marketSkillInfo").textContent =
+      "Could not load job market data. Check data/jobs.csv.";
+  }
+}
+
+// Render the four checkbox options
+function renderExperienceFilters() {
+  $("experienceFilters").innerHTML =
+    experienceOptions.map(level => `
+      <label class="flex items-center gap-3 cursor-pointer text-base text-slate-800">
+
+        <input
+          type="checkbox"
+          class="experience-checkbox"
+          value="${level}"
+          ${selectedExperienceLevels.includes(level) ? "checked" : ""}
+          onchange="toggleExperienceLevel('${level}')"
+        >
+
+        <span>${level}</span>
+
+      </label>
+    `).join("");
+
+  updateSelectedExperienceText();
+}
+
+// Add or remove a selected level
+function toggleExperienceLevel(level) {
+  if (selectedExperienceLevels.includes(level)) {
+    selectedExperienceLevels =
+      selectedExperienceLevels.filter(item => item !== level);
+  } else {
+    selectedExperienceLevels.push(level);
+  }
+
+  renderExperienceFilters();
+  renderMarketSkills();
+}
+
+// Clear experience filters; keep the selected role
+function clearExperienceFilters() {
+  selectedExperienceLevels = [];
+
+  renderExperienceFilters();
+  renderMarketSkills();
+}
+
+// Display selected filters
+function updateSelectedExperienceText() {
+  const selected = selectedExperienceLevels.length
+    ? selectedExperienceLevels.join(", ")
+    : "All levels";
+
+  $("selectedExperienceText").textContent =
+    "Selected: " + selected;
+}
+
+// Classify each job's experience level
+function getExperienceCategory(value) {
+  const level = (value || "").trim().toLowerCase();
+
+  if (level === "entry") return "Entry";
+  if (level === "mid") return "Mid";
+  if (level === "senior") return "Senior";
+
+  // Blank, unstated or unclassified experience
+  return "Unspecified";
+}
+
+// Render market skills using BOTH filters
+function renderMarketSkills() {
+  if (!$("marketSkills")) return;
+
+  const roleNames = {
+    web: "Junior Web Developer",
+    data: "Data Analyst",
+    mkt: "Digital Marketer"
+  };
+
+  const selectedRole = roleNames[roleKey];
+
+  // First filter by role, then by experience level
+  const matchingJobs = marketJobs.filter(job => {
+    const roleMatches = job.role === selectedRole;
+
+    const experienceMatches =
+      selectedExperienceLevels.length === 0 ||
+      selectedExperienceLevels.includes(
+        getExperienceCategory(job.experience_level)
+      );
+
+    return roleMatches && experienceMatches;
+  });
+
+  if (matchingJobs.length === 0) {
+    $("marketSkillInfo").textContent =
+      "No matching job postings found for these filters.";
+
+    $("marketSkills").innerHTML = "";
+    return;
+  }
+
+  // Count how many job postings mention each skill
+  const skillCounts = {};
+
+  matchingJobs.forEach(job => {
+    const skills = job.skills_required
+      .split(";")
+      .map(skill => skill.trim())
+      .filter(Boolean);
+
+    const uniqueSkills = [
+      ...new Set(skills.map(skill => skill.toLowerCase()))
+    ];
+
+    uniqueSkills.forEach(skill => {
+      skillCounts[skill] = (skillCounts[skill] || 0) + 1;
+    });
+  });
+
+  const sortedSkills = Object.entries(skillCounts)
+    .sort((a, b) => b[1] - a[1]);
+
+  $("marketSkillInfo").textContent =
+    `${matchingJobs.length} matching job postings found. Skills ranked by frequency.`;
+
+  $("marketSkills").innerHTML = sortedSkills.map(([skill, count]) => {
+    const percentage = Math.round(
+      (count / matchingJobs.length) * 100
+    );
+
+    return `
+      <span class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-slate-800">
+        <strong>${skill}</strong>
+        <span class="text-brand-700 font-bold">${percentage}%</span>
+        <span class="text-slate-400">(${count}/${matchingJobs.length})</span>
+      </span>
+    `;
+  }).join("");
+}
+
     const L = o => o[lang];
     const both = s => ({ en: s, bn: s });
     const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
@@ -1222,6 +1506,7 @@
     function renderAll() {
       applyStatic();
       renderRoleSelect();
+      renderMarketSkills();
       renderEvidence();
       renderRatings();
       renderQuiz();
@@ -1583,7 +1868,9 @@ function renderLiveRoadmap() {
     setRole("web");
     goToStep(0);
     loadRolesFromApi();
-   renderLiveRoadmap();
+    loadMarketJobs();
+    renderExperienceFilters();
+    renderLiveRoadmap();
   </script>
 </body>
 </html>
