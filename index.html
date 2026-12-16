@@ -66,22 +66,177 @@
     .lang-off { background-color:transparent; color:inherit; }
     #content .rounded-2xl.bg-white { box-shadow:0 1px 2px rgba(44,42,79,.05); }
     @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+    .intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;color:#fff;
+      background:radial-gradient(circle at 25% 15%,#3d3870 0%,#1e1c3a 55%,#100e24 100%);transition:opacity .7s,visibility .7s}
+    .intro.hide{opacity:0;visibility:hidden}
+    .intro .lang-slot-intro{position:absolute;top:16px;right:16px;z-index:3}
+    .intro .lang-box{background:rgba(255,255,255,.08);border-color:#bcabe6;color:#e8e1f8}
+    .stars i{position:absolute;border-radius:50%;background:#fff;opacity:.2;animation:twinkle 4s ease-in-out infinite}
+    @keyframes twinkle{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:.9;transform:scale(1.6)}}
+    .orb{position:absolute;border-radius:50%;filter:blur(70px);animation:float 14s ease-in-out infinite}
+    .o1{width:360px;height:360px;background:#6c4bb0;top:-100px;left:-80px;opacity:.6}
+    .o2{width:300px;height:300px;background:#34b183;bottom:-80px;right:5%;opacity:.35;animation-delay:-5s}
+    .o3{width:240px;height:240px;background:#fb7185;top:40%;right:-60px;opacity:.28;animation-delay:-9s}
+    @keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-50px) scale(1.12)}}
+    .chip{position:absolute;padding:6px 14px;border-radius:999px;font-size:.75rem;font-weight:700;backdrop-filter:blur(6px);animation:drift 7s ease-in-out infinite}
+    .c1{top:14%;left:8%;background:#34b18333;border:1px solid #34b183;color:#9ff0cf}
+    .c2{top:22%;right:9%;background:#fbbf2433;border:1px solid #fbbf24;color:#ffe08a;animation-delay:-2s}
+    .c3{top:32%;left:6%;background:#fb718533;border:1px solid #fb7185;color:#ffb3c2;animation-delay:-4s}
+    @keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+    .intro-road{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(900px,100%);height:auto;opacity:.5;pointer-events:none}
+    .intro-center{position:relative;text-align:center;padding:0 24px 70px;max-width:600px}
+    .logo-wrap{position:relative;width:110px;height:110px;margin:0 auto;display:grid;place-items:center;animation:pop 1s cubic-bezier(.2,.9,.3,1.2) both}
+    .ring{position:absolute;inset:-10px;border-radius:50%;border:2px solid #bcabe6;opacity:.5;animation:pulse 2.8s ease-out infinite}
+    @keyframes pulse{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+    .intro-logo{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 0 18px #9a7fd3aa)}
+    .intro-tag{margin-top:18px;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:#bcabe6;animation:rise .8s .3s both}
+    .intro-title{font-size:3rem;font-weight:700;margin-top:6px;background:linear-gradient(90deg,#fff,#d9cff2,#9ff0cf);-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .8s .5s both}
+    .intro-line{margin-top:12px;font-size:1.1rem;line-height:1.6;color:#e8e1f8;animation:rise .8s .9s both}
+    .intro-btn{margin-top:28px;padding:14px 34px;border-radius:14px;background:#fff;color:#583b95;font-weight:700;cursor:pointer;animation:rise .8s 1.3s both,glow 2.4s 2.2s ease-in-out infinite}
+    .intro-btn:hover{transform:translateY(-2px)}
+    .intro-btn:focus-visible{outline:3px solid #9ff0cf;outline-offset:3px}
+    @keyframes glow{0%,100%{box-shadow:0 0 0 0 #bcabe666}50%{box-shadow:0 0 0 14px #bcabe600}}
+    .intro-sdg{margin-top:22px;font-size:.62rem;letter-spacing:.12em;line-height:1.7;text-transform:uppercase;color:#a39fc0;animation:rise .8s 1.6s both}
+    @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+    @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @media (max-width:480px){.intro-title{font-size:2.3rem}.chip{font-size:.65rem}.c1{top:12%}.c2{top:20%}.c3{top:29%}}
+    @media (prefers-reduced-motion:reduce){.orb,.chip,.ring,.stars i,.intro-btn,.logo-wrap,.intro-tag,.intro-title,.intro-line,.intro-sdg{animation:none !important}}
+    /* ---- Landing (light page), centered ---- */
+    .lp{display:flex;flex-direction:column;align-items:center;min-height:100vh;position:relative;overflow:hidden;
+      background:linear-gradient(180deg,#f3f0fd 0%,#ece9fa 45%,#e6f3ee 100%);color:#2c2a4f}
+    .lp.hidden{display:none}
+    .lp,.lp *{box-sizing:border-box}
+    .lp-blob{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;opacity:.55}
+    .lp-blob.b1{width:340px;height:340px;background:#d9cff2;top:-90px;left:-90px}
+    .lp-blob.b2{width:300px;height:300px;background:#d9f0e5;top:38%;right:-110px}
+    .lp-blob.b3{width:280px;height:280px;background:#ffe3d3;bottom:-90px;left:12%}
+    .lp-head{position:relative;width:100%;max-width:960px;padding:22px 20px 0;display:flex;justify-content:center}
+    .lp-lang{position:absolute;top:18px;right:20px}
+    .lp-brand{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+    .lp-logo{width:72px;height:72px;object-fit:contain}
+    .lp-name{font-family:"Space Grotesk","Hind Siliguri",Inter,system-ui,sans-serif;font-weight:700;font-size:1.5rem;line-height:1.1;text-align:center}
+    .lp-sub{font-size:.85rem;color:#7e5fc2;text-align:center}
+    .lp-main{position:relative;width:100%;max-width:760px;padding:44px 20px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;flex:1}
+    .lp-pill{display:inline-block;padding:7px 16px;border-radius:999px;background:#fff;border:1px solid #d9cff2;color:#583b95;font-size:.78rem;font-weight:600}
+    .lp-h1{font-family:"Space Grotesk","Hind Siliguri",Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(1.65rem,5.6vw,2.9rem);line-height:1.3;margin-top:22px;max-width:700px;display:flex;flex-direction:column;gap:.18em}
+    .lp-h1 span{display:block;color:#2c2a4f}
+    .lp-h1 span:nth-child(3){color:#6c4bb0}
+    .lp-p{margin-top:18px;max-width:560px;font-size:1.02rem;line-height:1.7;color:#53507a}
+    .lp-stats{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:520px}
+    .lp-stat{border-radius:18px;padding:14px 10px;border:1px solid rgba(108,75,176,.14)}
+    .lp-stat:nth-child(1){background:#d9f0e5}.lp-stat:nth-child(2){background:#ffe3d3}.lp-stat:nth-child(3){background:#d9ebf9}
+    .lp-stat span{display:block;font-size:.72rem;color:#53507a}
+    .lp-stat b{display:block;margin-top:4px;font-size:1rem;color:#2c2a4f}
+    .lp-cta{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
+    .lp-btn{padding:15px 28px;border-radius:14px;font-weight:700;font-size:.95rem;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+    .lp-btn:hover{transform:translateY(-2px)}
+    .lp-btn:focus-visible{outline:3px solid #9a7fd3;outline-offset:3px}
+    .lp-btn.primary{background:#6c4bb0;color:#fff;box-shadow:0 10px 24px -8px rgba(108,75,176,.55)}
+    .lp-btn.primary:hover{background:#583b95}
+    .lp-btn.ghost{background:#fff;color:#583b95;border:1px solid #bcabe6}
+    .lp-btn.ghost:hover{background:#f4f1fc}
+    .lp-note{margin-top:14px;font-size:.78rem;color:#6a678c}
+    .lp-fig{margin-top:40px;width:100%;border-radius:26px;padding:22px 18px 16px;background:rgba(255,255,255,.7);border:1px solid #d9cff2;box-shadow:0 20px 40px -24px rgba(44,42,79,.25);backdrop-filter:blur(6px)}
+    .lp-fig-label{font-size:.74rem;color:#6a678c;margin-bottom:6px}
+    .lp-fig svg{width:100%;height:auto;display:block}
+    .lp-legend{margin-top:10px;padding-top:12px;border-top:1px solid #e4dff4;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;font-size:.78rem;color:#53507a}
+    .lp-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}
+    .lp-foot{position:relative;width:100%;padding:18px 20px 26px;text-align:center;font-size:.72rem;color:#6a678c}
+    .lp.wait .rise{opacity:0}
+    .lp.go .rise{animation:lprise .75s var(--d,0s) both}
+    @keyframes lprise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @media (max-width:520px){.lp-head{flex-direction:column;align-items:center;gap:14px;padding-top:16px}.lp-lang{position:static;order:-1}.lp-stats{gap:8px}.lp-stat{padding:12px 6px}.lp-btn{width:100%}.lp-name{font-size:1.3rem}.lp-main{padding-top:36px}}
+    @media (prefers-reduced-motion:reduce){.lp.go .rise{animation:none}.lp-btn{transition:none}}
+    /* ---- Step 1 (upload flow), centered ---- */
+    .up{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+    .up.hidden{display:none}
+    .up,.up *{box-sizing:border-box}
+    .up-head{max-width:560px}
+    .up-head h2{font-family:"Space Grotesk","Hind Siliguri",Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(1.5rem,4.6vw,2.15rem);line-height:1.2;color:#2c2a4f}
+    .up-head p{margin-top:8px;font-size:.95rem;line-height:1.6;color:#53507a}
+    .up-presets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:.8rem;color:#53507a}
+    .up-chip{padding:7px 14px;border-radius:999px;background:#fff;border:1px solid #d9cff2;color:#583b95;font-weight:600;cursor:pointer;transition:background .15s}
+    .up-chip:hover{background:#f4f1fc}
+    .up-card{width:100%;max-width:640px;background:#fff;border:1px solid #e4dff4;border-radius:22px;padding:22px 20px;box-shadow:0 14px 30px -22px rgba(44,42,79,.4)}
+    .up-card-head{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:6px}
+    .up-num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.95rem;color:#583b95}
+    .up-num.n1{background:#d9f0e5}.up-num.n2{background:#ffe3d3}.up-num.n3{background:#d9ebf9}
+    .up-card h3{font-family:"Space Grotesk","Hind Siliguri",Inter,system-ui,sans-serif;font-size:1.15rem;font-weight:700;color:#2c2a4f}
+    .up-field{margin-top:16px;text-align:left}
+    .up-field label,.up-label{display:block;font-size:.8rem;font-weight:600;color:#53507a;margin-bottom:6px}
+    .up-input{width:100%;border-radius:12px;background:#faf9fe;border:1px solid #d2ccea;padding:12px 14px;font-size:.92rem;color:#2c2a4f;font-family:inherit}
+    .up-input:focus{outline:none;border-color:#7e5fc2;box-shadow:0 0 0 3px #e8e1f8}
+    .up-drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px;padding:22px 14px;border:2px dashed #bcabe6;border-radius:16px;background:#f7f5fd;cursor:pointer;transition:background .15s}
+    .up-drop:hover,.up-drop:focus-within{background:#f0ebfc}
+    .up-drop input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+    .up-pdf{padding:4px 10px;border-radius:8px;background:#e8e1f8;color:#583b95;font-weight:700;font-size:.75rem}
+    .up-file{font-size:.92rem;font-weight:600;color:#2c2a4f;word-break:break-all;max-width:100%}
+    .up-choose{padding:9px 18px;border-radius:10px;background:#6c4bb0;color:#fff;font-weight:700;font-size:.82rem}
+    .up-found{margin-top:18px;padding-top:16px;border-top:1px solid #efeaf9}
+    .up-found h4{font-size:.9rem;font-weight:700;color:#2c2a4f}
+    .up-found p{margin-top:6px;font-size:.78rem;color:#6a678c}
+    .up-found #cvSkills,.up-card #roleSkillBadges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+    .up-card #roleSkillBadges span{padding:6px 12px;border-radius:999px;background:#f4f1fc;border:1px solid #d9cff2;font-size:.8rem;color:#423f66}
+    .up-note{margin-top:16px;padding:12px 14px;border-radius:12px;background:#fff9f2;border:1px solid #f0e3d2;font-size:.8rem;line-height:1.6;color:#53507a;text-align:left}
+    .up-note b{display:block;color:#2c2a4f;margin-bottom:2px}
+    .up-next{width:100%;max-width:640px;padding:16px 24px;border-radius:14px;background:#6c4bb0;color:#fff;font-weight:700;font-size:.98rem;cursor:pointer;box-shadow:0 10px 24px -8px rgba(108,75,176,.55);transition:transform .15s,background .15s}
+    .up-next:hover{background:#583b95;transform:translateY(-2px)}
+    .up-next:focus-visible,.up-chip:focus-visible{outline:3px solid #9a7fd3;outline-offset:3px}
+    @media (prefers-reduced-motion:reduce){.up-next,.up-chip,.up-drop{transition:none}}
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-brand-200">
+  <div id="intro" class="intro" role="dialog" aria-label="Gontobbo">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+    <div class="lang-slot-intro" data-lang-slot></div>
+
+    <span class="chip c1" data-i18n="status.strong"></span>
+    <span class="chip c2" data-i18n="status.partial"></span>
+    <span class="chip c3" data-i18n="status.missing"></span>
+
+    <svg class="intro-road" viewBox="0 0 800 260" aria-hidden="true">
+      <path id="roadPath" d="M20 230 C 220 230 220 140 400 140 C 580 140 580 50 740 50" fill="none" stroke="#bcabe6" stroke-width="3" stroke-dasharray="8 10" opacity=".6"/>
+      <circle r="8" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#roadPath"/></animateMotion></circle>
+      <line x1="740" y1="50" x2="740" y2="10" stroke="#fff" stroke-width="2"/>
+      <polygon points="740,10 778,21 740,32" fill="#34b183"/>
+    </svg>
+
+    <div class="intro-center">
+      <div class="logo-wrap"><span class="ring"></span><img data-logo alt="" class="intro-logo" /></div>
+      <div class="intro-tag mono" data-i18n="tagline"></div>
+      <h1 class="intro-title" data-i18n="brand">Gontobbo</h1>
+      <p class="intro-line" data-i18n="intro.line"></p>
+      <button onclick="closeIntro()" class="intro-btn" data-i18n="intro.btn"></button>
+    </div>
+  </div>
 
   <!-- LANDING -->
-  <div id="screen-0" class="grid-bg min-h-screen flex flex-col">
-    <header class="max-w-6xl w-full mx-auto px-5 py-4 flex items-center justify-between border-b border-brand-200">
-      <div class="flex items-center gap-3">
-        <img data-logo alt="" class="w-12 h-12 object-contain shrink-0" />
-        <div><div class="font-bold text-xl leading-tight text-slate-900" data-i18n="brand">Gontobbo</div><div class="text-xs text-brand-500" data-i18n="tagline">The Destination</div></div>
+  <div id="screen-0" class="lp wait">
+    <div class="lp-blob b1"></div><div class="lp-blob b2"></div><div class="lp-blob b3"></div>
+    <header class="lp-head">
+      <div class="lp-brand rise" style="--d:.05s">
+        <img data-logo alt="" class="lp-logo" />
+        <div><div class="lp-name" data-i18n="brand">Gontobbo</div><div class="lp-sub" data-i18n="tagline">The Destination</div></div>
       </div>
-      <div data-lang-slot class="text-slate-600"></div>
+      <div data-lang-slot class="lp-lang"></div>
     </header>
-    <main class="flex-1 max-w-6xl w-full mx-auto px-5 py-8 grid lg:grid-cols-[1.5fr_1fr] gap-6 items-center">
-      <figure class="fig-panel p-4 sm:p-6 order-2 lg:order-1">
-        <div class="mono text-[11px] tracking-widest uppercase text-slate-500 flex justify-between gap-2"><span data-i18n="fig.label"></span><span>SDG 4.4</span></div>
+    <main class="lp-main">
+      <span class="lp-pill rise" style="--d:.15s" data-i18n="land.tag"></span>
+      <h1 class="lp-h1 rise" style="--d:.25s"><span data-i18n="land.h1a"></span><span data-i18n="land.h1b"></span><span data-i18n="land.h1c"></span></h1>
+      <p class="lp-p rise" style="--d:.35s" data-i18n="land.p"></p>
+      <div class="lp-stats rise" style="--d:.45s">
+        <div class="lp-stat"><span data-i18n="land.t1l"></span><b data-i18n="land.t1v"></b></div>
+        <div class="lp-stat"><span data-i18n="land.t2l"></span><b data-i18n="land.t2v"></b></div>
+        <div class="lp-stat"><span data-i18n="land.t3l"></span><b data-i18n="land.t3v"></b></div>
+      </div>
+      <div class="lp-cta rise" style="--d:.55s">
+        <button onclick="loadPreset('cse'); goToStep(1);" class="lp-btn primary" data-i18n="land.cta1"></button>
+        <button onclick="loadPreset('data'); goToStep(1);" class="lp-btn ghost" data-i18n="land.cta2"></button>
+      </div>
+      <p class="lp-note rise" style="--d:.6s" data-i18n="land.note"></p>
+      <figure class="lp-fig rise" style="--d:.7s">
+        <div class="lp-fig-label" data-i18n="fig.label"></div>
         <svg viewBox="0 0 880 440" class="w-full h-auto" role="img" aria-label="CV to skill gap to roadmap" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
   <path d="M90 340 C 220 340 220 250 330 250 C 440 250 440 170 560 170 C 680 170 680 110 800 110" fill="none" stroke="#6c4bb0" stroke-width="2" stroke-dasharray="6 7" opacity=".75"/>
   <g fill="#ffffff" stroke="#6c4bb0" stroke-width="2"><circle cx="90" cy="340" r="9"/><circle cx="330" cy="250" r="9"/><circle cx="560" cy="170" r="9"/><circle cx="800" cy="110" r="9"/></g>
@@ -103,25 +258,14 @@
   <text x="800" y="32" font-size="12" fill="#6c4bb0" text-anchor="middle">SDG 4.4</text>
   <text x="40" y="414" font-size="13" fill="#6a678c">gap = required − verified</text>
 </svg>
-        <div class="mt-3 pt-3 border-t border-brand-200 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-600">
-          <span class="flex items-center gap-2"><i class="w-2.5 h-2.5 rounded-full bg-emerald-400"></i><span data-i18n="status.strong"></span></span>
-          <span class="flex items-center gap-2"><i class="w-2.5 h-2.5 rounded-full bg-amber-400"></i><span data-i18n="status.partial"></span></span>
-          <span class="flex items-center gap-2"><i class="w-2.5 h-2.5 rounded-full bg-rose-400"></i><span data-i18n="status.missing"></span></span>
+        <div class="lp-legend">
+          <span><i style="background:#34d399"></i><span data-i18n="status.strong"></span></span>
+          <span><i style="background:#fbbf24"></i><span data-i18n="status.partial"></span></span>
+          <span><i style="background:#fb7185"></i><span data-i18n="status.missing"></span></span>
         </div>
       </figure>
-      <div class="welcome-card p-6 sm:p-8 space-y-5 order-1 lg:order-2">
-        <div class="mono text-[11px] tracking-widest uppercase text-brand-600" data-i18n="land.tag"></div>
-        <h1 class="text-3xl font-bold text-slate-900 leading-tight" data-i18n="land.h1"></h1>
-        <p class="text-sm text-slate-600 leading-relaxed" data-i18n="land.p"></p>
-        <div class="grid grid-cols-3 gap-3"><div class="rounded-xl border border-brand-200 bg-white p-3"><div class="mono text-[10px] tracking-widest uppercase text-slate-500" data-i18n="land.t1l"></div><div class="mt-1 font-bold text-slate-900 text-sm" data-i18n="land.t1v"></div></div><div class="rounded-xl border border-brand-200 bg-white p-3"><div class="mono text-[10px] tracking-widest uppercase text-slate-500" data-i18n="land.t2l"></div><div class="mt-1 font-bold text-slate-900 text-sm" data-i18n="land.t2v"></div></div><div class="rounded-xl border border-brand-200 bg-white p-3"><div class="mono text-[10px] tracking-widest uppercase text-slate-500" data-i18n="land.t3l"></div><div class="mt-1 font-bold text-slate-900 text-sm" data-i18n="land.t3v"></div></div></div>
-        <div class="flex flex-col gap-3">
-          <button onclick="loadPreset('cse'); goToStep(1);" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold transition cursor-pointer" data-i18n="land.cta1"></button>
-          <button onclick="loadPreset('data'); goToStep(1);" class="w-full py-3.5 rounded-xl border border-brand-300 bg-white hover:bg-brand-50 text-brand-700 font-semibold transition cursor-pointer" data-i18n="land.cta2"></button>
-        </div>
-        <p class="pt-4 border-t border-brand-200 text-xs text-slate-500" data-i18n="land.note"></p>
-      </div>
     </main>
-    <footer class="max-w-6xl w-full mx-auto px-5 py-4 border-t border-brand-200 text-xs text-slate-500" data-i18n="footer"></footer>
+    <footer class="lp-foot" data-i18n="footer"></footer>
   </div>
 
   <!-- APP SHELL -->
@@ -167,58 +311,60 @@
 
       <main id="content" class="px-4 sm:px-6 lg:px-8 py-6 max-w-5xl w-full mx-auto space-y-6">
 <!-- STEP 1: CV UPLOAD & TARGET ROLE -->
-    <section id="screen-1" class="hidden space-y-6">
-      <div class="border-b border-slate-200 pb-4">
-        <h2 class="text-xl font-bold text-slate-900" data-i18n="s1.title">Upload your CV & target role</h2>
-        <p class="text-sm text-slate-500" data-i18n="s1.sub"></p>
+    <section id="screen-1" class="hidden up">
+      <div class="up-head">
+        <h2 data-i18n="s1.title">Upload your CV & target role</h2>
+        <p data-i18n="s1.sub"></p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="text-slate-500" data-i18n="s1.presets">Try a sample profile:</span>
-        <button onclick="loadPreset('cse')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition" data-i18n="s1.pCse">CSE student</button>
-        <button onclick="loadPreset('data')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition" data-i18n="s1.pData">BBA analytics student</button>
+      <div class="up-presets">
+        <span data-i18n="s1.presets">Try a sample profile:</span>
+        <button onclick="loadPreset('cse')" class="up-chip" data-i18n="s1.pCse">CSE student</button>
+        <button onclick="loadPreset('data')" class="up-chip" data-i18n="s1.pData">BBA analytics student</button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
-          <div>
-            <label for="studentName" class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="s1.name">Full Name & Background</label>
-            <input id="studentName" oninput="renderSide()" type="text" value="Nadia Rahman — B.Sc. in CSE (3rd Year)"
-              class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-brand-400" />
-          </div>
-
-          <div>
-            <span class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="s1.resume">Upload Resume (PDF)</span>
-            <label class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-dashed border-brand-300 p-3.5 cursor-pointer hover:bg-brand-50 focus-within:ring-2 focus-within:ring-brand-400">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="text-xs font-mono px-2 py-1 rounded bg-brand-100 text-brand-700 font-bold">PDF</span>
-                <span id="cvFileName" class="text-sm text-slate-800 truncate">nadia_rahman_cv.pdf</span>
-              </div>
-              <span class="text-xs text-brand-700 font-semibold shrink-0" data-i18n="cv.choose"></span>
-              <input id="cvInput" type="file" accept="application/pdf,.pdf" class="sr-only" onchange="handleCv(this)" />
-            </label>
-          </div>
-
-          <div>
-            <label for="evidenceLink" class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="s1.ev">GitHub / Portfolio URL (Evidence Link)</label>
-            <input id="evidenceLink" type="text" value="https://github.com/nadia-dev-bd" oninput="updateEvidence()"
-              class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-brand-400" />
-            <p id="evidenceNotice" class="text-xs text-brand-700 mt-1"></p>
-          </div>
+      <div class="up-card">
+        <div class="up-card-head"><span class="up-num n1">1</span><h3 data-i18n="s1.c1">About you</h3></div>
+        <div class="up-field">
+          <label for="studentName" data-i18n="s1.name">Full Name & Background</label>
+          <input id="studentName" oninput="renderSide()" type="text" value="Nadia Rahman — B.Sc. in CSE (3rd Year)" class="up-input" />
         </div>
+      </div>
 
-        <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div>
-              <label for="targetRole" class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="s1.role">Select Target Role</label>
-              <select id="targetRole" onchange="setRole(this.value)"
-                class="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-brand-400"></select>
-            </div>
-            <div class="p-4 rounded-2xl bg-white border border-slate-200 mt-4">
+      <div class="up-card">
+        <div class="up-card-head"><span class="up-num n2">2</span><h3 data-i18n="s1.c2">Your CV</h3></div>
+        <span class="up-label" data-i18n="s1.resume">Upload Resume (PDF)</span>
+        <label class="up-drop">
+          <span class="up-pdf">PDF</span>
+          <span id="cvFileName" class="up-file">nadia_rahman_cv.pdf</span>
+          <span class="up-choose" data-i18n="cv.choose"></span>
+          <input id="cvInput" type="file" accept="application/pdf,.pdf" class="sr-only" onchange="handleCv(this)" />
+        </label>
+        <div class="up-field">
+          <label for="evidenceLink" data-i18n="s1.ev">GitHub / Portfolio URL (Evidence Link)</label>
+          <input id="evidenceLink" type="text" value="https://github.com/nadia-dev-bd" oninput="updateEvidence()" class="up-input" />
+          <p id="evidenceNotice" class="text-xs text-brand-700 mt-1"></p>
+        </div>
+        <div class="up-found" aria-live="polite">
+          <h4 data-i18n="cv.title"></h4>
+          <p id="cvStatus"></p>
+          <div id="cvSkills"></div>
+          <div id="cvNotFound" class="text-xs text-slate-600"></div>
+        </div>
+      </div>
 
-  <h3 class="font-semibold text-base text-slate-900">
+      <div class="up-card">
+        <div class="up-card-head"><span class="up-num n3">3</span><h3 data-i18n="s1.c3">Target role</h3></div>
+        <div class="up-field">
+          <label for="targetRole" data-i18n="s1.role">Select Target Role</label>
+          <select id="targetRole" onchange="setRole(this.value)" class="up-input"></select>
+        </div>
+        <div class="up-field">
+            <div class="p-4 rounded-2xl bg-white border border-slate-200">
+
+  <div class="font-semibold text-base text-slate-900">
     Filter by experience level
-  </h3>
+  </div>
 
   <p class="text-sm text-slate-500 mt-3 mb-4">
     Select one or more levels
@@ -243,9 +389,9 @@
 </div>
 
 <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
-  <h3 class="font-bold text-sm text-slate-800">
+  <div class="font-bold text-sm text-slate-800">
     Skills demanded by the job market
-  </h3>
+  </div>
 
   <p id="marketSkillInfo" class="text-xs text-slate-500 mt-1">
     Loading job market data...
@@ -253,28 +399,19 @@
 
   <div id="marketSkills" class="flex flex-wrap gap-2 mt-3"></div>
 </div>
-
-            <div>
-              <span class="block text-xs font-semibold text-slate-500 mb-2" data-i18n="s1.skills">Required Industry Skills (BD Market Benchmark)</span>
-              <div id="roleSkillBadges" class="flex flex-wrap gap-2"></div>
-              <div id="liveSkills" class="mt-3 space-y-2"></div>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 space-y-1">
-              <span class="font-bold text-slate-800 block" data-i18n="s1.logicT">Baseline Scoring Logic:</span>
-              <p data-i18n="s1.logic"></p>
-            </div>
-          </div>
-
-          <button onclick="goToStep(2)" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition cursor-pointer" data-i18n="s1.next">Proceed to Skill Verification →</button>
+        </div>
+        <div class="up-field">
+          <span class="up-label" data-i18n="s1.skills">Required Industry Skills (BD Market Benchmark)</span>
+          <div id="roleSkillBadges"></div>
+          <div id="liveSkills" class="mt-3 space-y-2"></div>
+        </div>
+        <div class="up-note">
+          <b data-i18n="s1.logicT">Baseline Scoring Logic:</b>
+          <span data-i18n="s1.logic"></span>
         </div>
       </div>
-      <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3" aria-live="polite">
-        <h3 class="text-base font-bold text-slate-900" data-i18n="cv.title"></h3>
-        <p id="cvStatus" class="text-xs text-slate-500"></p>
-        <div id="cvSkills" class="flex flex-wrap gap-2"></div>
-        <div id="cvNotFound" class="text-xs text-slate-600"></div>
-      </div>
+
+      <button onclick="goToStep(2)" class="up-next" data-i18n="s1.next">Proceed to Skill Verification →</button>
     </section>
 
     <!-- STEP 2: SKILL CHECK -->
@@ -347,7 +484,7 @@
   <div id="liveQuizBox" class="space-y-4"></div>
   <div id="liveQuizResult" class="space-y-2"></div>
   </div>
-  </section>
+    </section>
 
     <!-- STEP 3: SKILL GAP -->
     <section id="screen-3" class="hidden space-y-6">
@@ -494,11 +631,14 @@
         "t.mins": "3–5 min",
         "d.task": "Task {c}/{t} checks",
         tagline: "The Destination",
+        "intro.line": "Find the skills you're missing for your dream job, and how to learn them.",
+"intro.btn": "Get started →",
         title: "Gontobbo — Skill Verification & Career Roadmap",
         brand: "Gontobbo", sdgBadge: "SDG 4.4 EdTech", demo: "Demo with sample data",
         "nav.1": "Upload", "nav.2": "Verify", "nav.3": "Gap Analysis", "nav.4": "Roadmap", "nav.5": "Progress",
         "land.tag": "Bangladeshi Graduate Skill Verification",
         "land.h1": "Verify your skills. Bridge your gap. Launch your career.",
+        "land.h1a": "Verify your skills.", "land.h1b": "Bridge your gap.", "land.h1c": "Launch your career.",
         "land.p": "Your CV says what you can do. Gontobbo checks it. Take a short quiz and a few hands-on tasks, see which skills Bangladeshi employers look for that you're still missing, and follow a simple week-by-week plan, with free resources, to close the gap.",
         "land.cta1": "Start Verification Flow →", "land.cta2": "Try Data Analyst Demo",
         "s1.title": "Upload your CV & target role",
@@ -513,6 +653,7 @@
         "s1.logicT": "Baseline Scoring Logic:",
         "s1.logic": "Your own claims are cross-checked against the verification quiz and your evidence links, so padding a CV doesn't help.",
         "s1.next": "Proceed to Skill Verification →",
+        "s1.c1": "About you", "s1.c2": "Your CV", "s1.c3": "Target role",
         "s2.title": "Quick skill check",
         "s2.sub": "Rate yourself, answer a few questions, then finish one hands-on task for each of three skills.",
         "s2.count": "{n} questions · {m} tasks", "s2.qOf": "Q{a} of {b}",
@@ -599,11 +740,14 @@
         "t.mins": "৩–৫ মিনিট",
         "d.task": "টাস্ক {c}/{t} শর্ত",
         tagline: "দ্য ডেস্টিনেশন",
+        "intro.line": "আপনার স্বপ্নের চাকরির জন্য কোন দক্ষতাগুলো নেই, আর তা কীভাবে শিখবেন, জানুন।",
+"intro.btn": "শুরু করুন →",
         title: "গন্তব্য — দক্ষতা যাচাই ও ক্যারিয়ার রোডম্যাপ",
         brand: "গন্তব্য", sdgBadge: "SDG ৪.৪ এডটেক", demo: "নমুনা তথ্যসহ ডেমো",
         "nav.1": "আপলোড", "nav.2": "যাচাই", "nav.3": "ঘাটতি বিশ্লেষণ", "nav.4": "রোডম্যাপ", "nav.5": "অগ্রগতি",
         "land.tag": "বাংলাদেশি গ্র্যাজুয়েটদের দক্ষতা যাচাই",
         "land.h1": "দক্ষতা যাচাই করুন। ঘাটতি পূরণ করুন। ক্যারিয়ার শুরু করুন।",
+        "land.h1a": "দক্ষতা যাচাই করুন।", "land.h1b": "ঘাটতি পূরণ করুন।", "land.h1c": "ক্যারিয়ার শুরু করুন।",
         "land.p": "আপনার সিভিতে লেখা থাকে আপনি কী পারেন। গন্তব্য সেটা যাচাই করে দেখে। ছোট একটি কুইজ আর কয়েকটি হাতে-কলমে টাস্ক দিন, জেনে নিন বাংলাদেশের নিয়োগকর্তারা যেসব দক্ষতা খোঁজেন তার কোনগুলো আপনার এখনো নেই, তারপর বিনামূল্যের রিসোর্সসহ সহজ সাপ্তাহিক পরিকল্পনা ধরে ঘাটতি পূরণ করুন।",
         "land.cta1": "যাচাই শুরু করুন →", "land.cta2": "ডেটা অ্যানালিস্ট ডেমো দেখুন",
         "s1.title": "সিভি আপলোড করুন ও লক্ষ্যপদ বেছে নিন",
@@ -618,6 +762,7 @@
         "s1.logicT": "মূল্যায়নের নিয়ম:",
         "s1.logic": "আপনার নিজের দাবি যাচাই কুইজ ও প্রমাণের লিংকের সাথে মিলিয়ে দেখা হয়, তাই সিভিতে বাড়িয়ে লিখে লাভ হয় না।",
         "s1.next": "দক্ষতা যাচাইয়ে যান →",
+        "s1.c1": "আপনার পরিচয়", "s1.c2": "আপনার সিভি", "s1.c3": "লক্ষ্যপদ",
         "s2.title": "দ্রুত দক্ষতা যাচাই",
         "s2.sub": "নিজেকে রেটিং দিন, কয়েকটি প্রশ্নের উত্তর দিন, তারপর তিনটি দক্ষতার প্রতিটির জন্য একটি হাতে-কলমে টাস্ক করুন।",
         "s2.count": "{n}টি প্রশ্ন · {m}টি টাস্ক", "s2.qOf": "প্রশ্ন {a}/{b}",
@@ -674,7 +819,6 @@
     if (lang !== "en" && lang !== "bn") lang = "en";
 
     const $ = id => document.getElementById(id);
-  
 /* ---------- Experience Level Filters ---------- */
 
 const experienceOptions = [
@@ -1737,7 +1881,7 @@ function renderLiveSkills(key) {
   const d = liveSkills[key];
   document.getElementById("liveSkills").innerHTML =
     '<div class="text-xs font-semibold text-slate-500">Most requested in ' + d.adsAnalysed + ' real job ads</div>' +
-   d.skills.slice(0, 8).map(s => `
+    d.skills.slice(0, 8).map(s => `
       <div>
         <div class="flex justify-between text-xs text-slate-700">
           <span>${esc(s.skill)}</span>
@@ -1863,6 +2007,18 @@ function renderLiveRoadmap() {
         }).join("")}
       </div>`).join("");
 }
+function closeIntro() { $("intro").classList.add("hide"); const lp = $("screen-0"); lp.classList.remove("wait"); lp.classList.add("go"); }
+(function () {
+  const w = document.querySelector(".stars");
+  for (let i = 0; i < 45; i++) {
+    const s = document.createElement("i");
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 100 + "%";
+    s.style.animationDelay = Math.random() * 4 + "s";
+    s.style.width = s.style.height = 1 + Math.random() * 2 + "px";
+    w.appendChild(s);
+  }
+})();
      /* ---------- Init ---------- */
     document.querySelectorAll("[data-lang-slot]").forEach(el => { el.innerHTML = LANG_HTML; });
     setRole("web");
