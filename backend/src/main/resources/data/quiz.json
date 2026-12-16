@@ -1,0 +1,12 @@
+{
+  "Junior Web Developer": [
+    {"id": 1, "skill": "HTML", "question": "Which tag creates a hyperlink?", "options": ["<link>", "<a>", "<href>"], "answer": 1},
+    {"id": 2, "skill": "HTML", "question": "Which element is meant for a block of main navigation links?", "options": ["<div>", "<span>", "<nav>"], "answer": 2},
+    {"id": 3, "skill": "CSS", "question": "Which property changes the text color?", "options": ["font-color", "color", "text-style"], "answer": 1},
+    {"id": 4, "skill": "CSS", "question": "Which declaration turns an element into a flex container?", "options": ["position: flex", "float: flex", "display: flex"], "answer": 2},
+    {"id": 5, "skill": "JavaScript", "question": "What does const declare?", "options": ["A function", "A variable that cannot be reassigned", "A loop"], "answer": 1},
+    {"id": 6, "skill": "JavaScript", "question": "What does Array.map() return?", "options": ["A single accumulated value", "Nothing, it only changes the original array", "A new array with the transformed elements"], "answer": 2},
+    {"id": 7, "skill": "Git", "question": "Which command stages all changes for the next commit?", "options": ["git push", "git commit -m", "git add ."], "answer": 2},
+    {"id": 8, "skill": "Git", "question": "Which command uploads your commits to GitHub?", "options": ["git pull", "git push", "git clone"], "answer": 1}
+  ]
+}
