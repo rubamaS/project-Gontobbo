@@ -334,6 +334,7 @@
         <span id="commitBadge" class="self-start text-xs px-3 py-1 rounded-full bg-slate-100 text-brand-700 border border-slate-300 font-semibold"></span>
       </div>
 
+      <div id="liveRoadmap" class="space-y-4"></div>
       <div id="roadmapList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
       <div class="flex items-center justify-between pt-4 border-t border-slate-200">
@@ -1516,7 +1517,7 @@ async function submitLiveQuiz() {
   status.textContent = "Checking your answers…";
   try {
     liveQuizResult = await apiPost("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/quiz/submit", { answers });
-    status.textContent = "Done";
+   status.textContent = "Done. Roadmap ready in Step 4."; loadLiveRoadmap();
     document.getElementById("liveQuizResult").innerHTML =
       '<div class="text-sm font-bold text-slate-900">Overall: ' + liveQuizResult.overallPercent + '%</div>' +
       liveQuizResult.scores.map(s => `
@@ -1528,11 +1529,61 @@ async function submitLiveQuiz() {
     status.textContent = "Could not check your answers. Please try again.";
   }
 }
+  let liveRoadmapData = null;
+
+async function loadLiveRoadmap() {
+  if (!liveQuizResult) return;
+  const body = { skills: liveQuizResult.scores.map(s => ({ skill: s.skill, quizScore: s.quizScore })) };
+  try {
+    liveRoadmapData = await apiPost("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/roadmap", body);
+  } catch (e) {
+    console.warn("Roadmap failed:", e);
+    liveRoadmapData = null;
+  }
+  renderLiveRoadmap();
+}
+
+function renderLiveRoadmap() {
+  const box = document.getElementById("liveRoadmap");
+  if (!box) return;
+  const d = liveRoadmapData;
+  if (!d || !d.weeks) {
+    box.innerHTML = '<p class="text-xs text-slate-500">Take the live quiz in Step 2 to get a roadmap from our backend.</p>';
+    return;
+  }
+  box.innerHTML =
+    '<div class="rounded-2xl bg-brand-100 border border-brand-200 px-4 py-3 text-sm font-bold text-brand-700">Your roadmap · readiness ' + esc(d.readinessPercent) + '%</div>' +
+    d.weeks.map(w => `
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
+        <div class="text-xs font-bold text-brand-700">Week ${esc(w.week)}</div>
+        ${(w.skills || []).map(s => {
+          const st = String(s.status || "").toLowerCase();
+          const badge = (STYLE[st] || STYLE.partial).badge;
+          const links = (s.resources || []).map(r => {
+            const url = typeof r === "string" ? r : (r.url || "");
+            const label = typeof r === "string" ? r : (r.title || r.url || "");
+            return /^https?:\/\//.test(url)
+              ? `<li><a href="${esc(url)}" target="_blank" rel="noopener" class="text-brand-700 underline break-all">${esc(label)}</a></li>`
+              : "";
+          }).join("");
+          return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900 text-sm">${esc(s.skill)}</span>
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${badge}">${esc(s.status)}</span>
+            </div>
+            <div class="text-[11px] text-slate-500">Importance in job ads: ${esc(s.importancePercent)}%</div>
+            ${links ? `<ul class="list-disc pl-5 text-xs space-y-0.5">${links}</ul>` : '<div class="text-[11px] text-slate-400">Learning links coming soon</div>'}
+          </div>`;
+        }).join("")}
+      </div>`).join("");
+}
      /* ---------- Init ---------- */
     document.querySelectorAll("[data-lang-slot]").forEach(el => { el.innerHTML = LANG_HTML; });
     setRole("web");
     goToStep(0);
     loadRolesFromApi();
+   renderLiveRoadmap();
   </script>
 </body>
 </html>
