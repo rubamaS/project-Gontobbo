@@ -1361,10 +1361,10 @@
 const API_BASE = "http://localhost:8080"; 
 const USE_MOCK = true;                    
 
-// her numbers -> your keys
+
 const ROLE_KEY_BY_ID = { 1: "web", 2: "data", 3: "mkt" };
 
-// fake answers, copied from her API sheet
+
 const MOCK = {
   "/api/roles": [
     { id: 1, name: "Junior Web Developer" },
@@ -1377,6 +1377,22 @@ const MOCK = {
     skills: [
       { skill: "MySQL", adsMentioning: 2, importancePercent: 40 },
       { skill: "Git", adsMentioning: 1, importancePercent: 20 }
+    ]
+  },
+  "/api/roles/2/skills": {
+    role: "Data Analyst",
+    adsAnalysed: 5,
+    skills: [
+      { skill: "SQL", adsMentioning: 3, importancePercent: 60 },
+      { skill: "Excel", adsMentioning: 2, importancePercent: 40 }
+    ]
+  },
+  "/api/roles/3/skills": {
+    role: "Digital Marketer",
+    adsAnalysed: 5,
+    skills: [
+      { skill: "SEO", adsMentioning: 3, importancePercent: 60 },
+      { skill: "Copywriting", adsMentioning: 2, importancePercent: 40 }
     ]
   }
 };
