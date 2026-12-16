@@ -276,7 +276,16 @@
           </div>
         </div>
       </div>
-    </section>
+      <div class="rounded-2xl bg-white border border-brand-200 p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+       <h3 class="text-base font-bold text-slate-900">Live skill quiz (from our backend)</h3>
+       <button onclick="loadLiveQuiz()" class="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Load quiz</button>
+      </div>
+  <p id="liveQuizStatus" class="text-xs text-slate-500">Press Load quiz. The first request can take up to a minute if the server was asleep.</p>
+  <div id="liveQuizBox" class="space-y-4"></div>
+  <div id="liveQuizResult" class="space-y-2"></div>
+  </div>
+  </section>
 
     <!-- STEP 3: SKILL GAP -->
     <section id="screen-3" class="hidden space-y-6">
@@ -1442,7 +1451,7 @@ function renderLiveSkills(key) {
   const d = liveSkills[key];
   document.getElementById("liveSkills").innerHTML =
     '<div class="text-xs font-semibold text-slate-500">Most requested in ' + d.adsAnalysed + ' real job ads</div>' +
-    d.skills.map(s => `
+   d.skills.slice(0, 8).map(s => `
       <div>
         <div class="flex justify-between text-xs text-slate-700">
           <span>${esc(s.skill)}</span>
@@ -1456,6 +1465,69 @@ function renderLiveSkills(key) {
 
 const _setRoleOriginal = setRole;
 setRole = function (key) { _setRoleOriginal(key); loadLiveSkills(key); };
+  async function apiPost(path, body) {
+  const res = await fetch(API_BASE + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+let liveQuiz = null;
+let liveQuizResult = null;
+const liveAnswers = {};
+
+async function loadLiveQuiz() {
+  const status = document.getElementById("liveQuizStatus");
+  status.textContent = "Loading…";
+  document.getElementById("liveQuizResult").innerHTML = "";
+  Object.keys(liveAnswers).forEach(k => delete liveAnswers[k]);
+  try {
+    liveQuiz = await apiGet("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/quiz");
+    if (!liveQuiz || !liveQuiz.questions) throw new Error("no quiz");
+    status.textContent = liveQuiz.role + ": " + liveQuiz.questions.length + " questions";
+    document.getElementById("liveQuizBox").innerHTML = liveQuiz.questions.map(q => `
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="text-xs text-brand-700 font-bold">${esc(q.skill)}</div>
+        <p class="font-medium text-slate-900 text-sm">${esc(q.question)}</p>
+        ${q.options.map((o, oi) => `
+          <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 cursor-pointer">
+            <input type="radio" name="lq${q.id}" onchange="liveAnswers[${q.id}]=${oi}" class="accent-brand-500" />
+            <span>${esc(o)}</span>
+          </label>`).join("")}
+      </div>`).join("") +
+      '<button onclick="submitLiveQuiz()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Submit answers</button>';
+  } catch (e) {
+    console.warn("Quiz failed:", e);
+    document.getElementById("liveQuizBox").innerHTML = "";
+    status.textContent = "Could not load the quiz for this role. The server may still be waking up, so try again in a minute.";
+  }
+}
+
+async function submitLiveQuiz() {
+  const status = document.getElementById("liveQuizStatus");
+  const answers = Object.keys(liveAnswers).map(id => ({ id: Number(id), choice: liveAnswers[id] }));
+  if (!liveQuiz || answers.length < liveQuiz.questions.length) {
+    status.textContent = "Please answer all " + liveQuiz.questions.length + " questions first.";
+    return;
+  }
+  status.textContent = "Checking your answers…";
+  try {
+    liveQuizResult = await apiPost("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/quiz/submit", { answers });
+    status.textContent = "Done";
+    document.getElementById("liveQuizResult").innerHTML =
+      '<div class="text-sm font-bold text-slate-900">Overall: ' + liveQuizResult.overallPercent + '%</div>' +
+      liveQuizResult.scores.map(s => `
+        <div class="flex justify-between text-xs text-slate-700">
+          <span>${esc(s.skill)}</span><span>${s.correct}/${s.total} correct (${s.quizScore}%)</span>
+        </div>`).join("");
+  } catch (e) {
+    console.warn("Submit failed:", e);
+    status.textContent = "Could not check your answers. Please try again.";
+  }
+}
      /* ---------- Init ---------- */
     document.querySelectorAll("[data-lang-slot]").forEach(el => { el.innerHTML = LANG_HTML; });
     setRole("web");
