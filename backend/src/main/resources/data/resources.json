@@ -1,0 +1,12 @@
+{
+  "HTML": ["https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content", "https://www.freecodecamp.org/learn/2022/responsive-web-design/"],
+  "CSS": ["https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics", "https://web.dev/learn/css"],
+  "JavaScript": ["https://javascript.info/", "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting"],
+  "Git": ["https://git-scm.com/book/en/v2", "https://www.freecodecamp.org/news/git-and-github-for-beginners/"],
+  "GitHub": ["https://docs.github.com/en/get-started/start-your-journey"],
+  "SQL": ["https://www.w3schools.com/sql/", "https://sqlbolt.com/"],
+  "MySQL": ["https://dev.mysql.com/doc/refman/8.0/en/tutorial.html"],
+  "PHP": ["https://www.php.net/manual/en/getting-started.php"],
+  "Node.js": ["https://nodejs.org/en/learn/getting-started/introduction-to-nodejs"],
+  "Python": ["https://docs.python.org/3/tutorial/"]
+}
