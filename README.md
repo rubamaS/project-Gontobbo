@@ -63,7 +63,7 @@ Task results are placeholders. Answers to tasks are not checked.
 - Apache Maven
 ## Our Dataset
 
-- `data/jobs.csv`: public Bangladeshi job ads (BDJobs, LinkedIn) for Junior Web Developer, with the skills each requires. Currently 5 ads, growing to 30–50.
+- `data/jobs.csv`: public Bangladeshi job ads (BDJobs, LinkedIn) for Junior Web Developer, Data Analyst and Digital Marketer with the skills each requires. Currently 10 ads for each catagory. In total 30 job ads.
 - `data/skills.json`: skill frequency by role, used for the Strong / Partial / Missing comparison
 
 Collected manually by the team in December 2026.
