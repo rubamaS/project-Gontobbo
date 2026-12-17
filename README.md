@@ -49,7 +49,7 @@ Task results are placeholders. Answers to tasks are not checked.
 
 - **Pitch Deck (PDF):** [View](https://drive.google.com/file/d/1geq-xaDrPYsyevCQPt31yHdpFPVRPm73/view?usp=sharing)
 - **Pitch Video (YouTube):** [Watch](https://www.youtube.com/watch?v=gCxMN1h_QfU)
-- **Live Mockup:** [Open](https://gontobbo-thedestination.netlify.app)
+- **Live demo:** [Open](https://rubamas.github.io/project-Gontobbo/)
 
 ## AI and Third-Party Tools
 
