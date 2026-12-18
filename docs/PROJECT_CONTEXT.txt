@@ -1,7 +1,7 @@
 PROJECT: Gontobbo, a skill verification and career roadmap website.
 TEAM: Team BuildNext, BRAC University (Aethermind 2026).
 WHO DOES WHAT: see the Team section in README.md (frontend, backend, data and content, business and testing).
-Last updated: 18 Dec 2026 (evening). Everyone: please edit this file when something changes, and add the date.
+Last updated: 19 Dec 2026. Everyone: please edit this file when something changes, and add the date.
  
 NOTE FOR AI HELPERS (Claude, ChatGPT, Gemini):
 - Some teammates are beginners in web development. Explain things in simple words and give code that can be pasted.
@@ -135,3 +135,38 @@ NEXT STEPS (frontend):
 5. Commit a working version, for example "Use new exam API".
 6. Results page, then courses, demo payment, roadmap, final exam, company page.
  
+
+
+UPDATE 19 DEC 2026:
+DONE TODAY (frontend, index.html):
+- Added new exam flow: loadExam() and submitExam() use GET /api/roles/{id}/exam and POST /api/roles/{id}/exam/submit.
+  New names: liveExam, examPicks, examSubmitting, setExamPick, SAMPLE_EXAM, SAMPLE_KEY, sampleExamResult.
+  The "Load quiz" button in Step 2 now calls loadExam().
+- Offline fallback: if the server is down, a small sample Git exam loads (labelled "Offline sample mode", keyword check, not real AI).
+- Added courses card with DEMO payment in Step 4 (COURSES, paidCourses, renderCourses, buyCourse, box id coursesBox). Sample data.
+- Committed "Add exam flow with offline fallback". First push was rejected, fixed with git pull --no-rebase, then git push.
+- Console check: red CORS lines are only caused by the backend being down (502). No SyntaxError.
+
+BACKEND PROBLEM (teammate fixing):
+- Render deploy fails: mvn -q -DskipTests package, exit code 1. /api/health shows 502 Bad Gateway.
+- Need the [ERROR] lines above the last line in the Render log (COMPILATION ERROR or dependency error).
+- Until fixed: the real exam (4 skills + AI grading) cannot be tested from my page.
+
+STILL OLD OR NOT DONE:
+- Old functions still in the file but unused: loadLiveQuiz, submitLiveQuiz, gradeLiveTasks, EXAM_TASKS, taskBoxesHtml. Remove only after the real exam is tested.
+- Real exam not tested end to end (needs backend live).
+- Exam data exists only for Junior Web Developer (roles 2 and 3 return 404).
+- Company search page (sample) not added yet.
+- Scoring 40/60 + MCQ-only fallback still to be changed by teammate in ExamController.java.
+
+DECISIONS:
+- Keep DEMO (sandbox) payment for courses and company fees. Label it clearly on screen.
+- Business model docs and app flow disagree on who pays (docs/business-model.md says universities and training providers pay). Team must agree on one story before demo day.
+
+DEADLINES: Build ends 20 Dec 11:59 PM. Demo day 21 Dec: setup window 10:00 AM to 12:30 PM, Final Submission and Code Freeze 2:00 PM. Need commits on at least 8 of 10 build days, from each member's own GitHub account.
+
+NEXT STEPS:
+1. Backend live again (teammate).
+2. Test one full real exam, then remove old quiz code.
+3. Company search page (sample) + demo payment.
+4. Practise the demo once with the backend asleep; wake it a few minutes before presenting.
