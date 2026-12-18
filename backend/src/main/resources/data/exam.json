@@ -1,0 +1,56 @@
+{
+  "Junior Web Developer": {
+    "HTML": {
+      "mcq": [
+        {"id": "html1", "question": "Which tag creates a hyperlink?", "options": ["<link>", "<a>", "<href>"], "answer": 1},
+        {"id": "html2", "question": "Which element is meant for a block of main navigation links?", "options": ["<div>", "<span>", "<nav>"], "answer": 2},
+        {"id": "html3", "question": "Which attribute gives an image a text alternative?", "options": ["src", "alt", "title"], "answer": 1},
+        {"id": "html4", "question": "Which tag creates the largest heading?", "options": ["<h6>", "<h1>", "<head>"], "answer": 1}
+      ],
+      "creative": {
+        "id": "html-c1",
+        "question": "Write the HTML for a simple sign-up form with a name field, an email field and a submit button. Use labels for the fields.",
+        "rubric": "Full marks: a form element; a label for the name and for the email; an input of type text (or name) and an input of type email; a submit button. Deduct for missing labels, wrong input types or broken structure."
+      }
+    },
+    "CSS": {
+      "mcq": [
+        {"id": "css1", "question": "Which property changes the text color?", "options": ["font-color", "color", "text-style"], "answer": 1},
+        {"id": "css2", "question": "Which declaration turns an element into a flex container?", "options": ["position: flex", "float: flex", "display: flex"], "answer": 2},
+        {"id": "css3", "question": "What does padding control?", "options": ["Space outside the border", "Space between the content and the border", "The size of the text"], "answer": 1},
+        {"id": "css4", "question": "Which unit is relative to the width of the viewport?", "options": ["px", "vw", "pt"], "answer": 1}
+      ],
+      "creative": {
+        "id": "css-c1",
+        "question": "Write CSS that centers a box horizontally and vertically in the page using Flexbox, and gives the box a blue background and rounded corners.",
+        "rubric": "Full marks: the container uses display flex with justify-content center and align-items center and a full viewport height (such as 100vh); the box has a blue background and a border-radius. Deduct for each missing part."
+      }
+    },
+    "JavaScript": {
+      "mcq": [
+        {"id": "js1", "question": "What does const declare?", "options": ["A function", "A variable that cannot be reassigned", "A loop"], "answer": 1},
+        {"id": "js2", "question": "What does Array.map() return?", "options": ["A single accumulated value", "Nothing, it only changes the original array", "A new array with the transformed elements"], "answer": 2},
+        {"id": "js3", "question": "Which operator checks both value and type equality?", "options": ["==", "===", "="], "answer": 1},
+        {"id": "js4", "question": "Which method converts JSON text into an object?", "options": ["JSON.stringify", "JSON.parse", "JSON.object"], "answer": 1}
+      ],
+      "creative": {
+        "id": "js-c1",
+        "question": "Write a JavaScript function isEven(n) that returns true if n is even, and a function sumEvens(numbers) that returns the sum of the even numbers in an array.",
+        "rubric": "Full marks: isEven uses the remainder operator and returns a boolean; sumEvens correctly loops or uses filter and reduce and returns the sum; both functions are valid JavaScript. Partial marks for correct logic with small syntax mistakes."
+      }
+    },
+    "Git": {
+      "mcq": [
+        {"id": "git1", "question": "Which command stages all changes for the next commit?", "options": ["git push", "git commit -m", "git add ."], "answer": 2},
+        {"id": "git2", "question": "Which command uploads your commits to GitHub?", "options": ["git pull", "git push", "git clone"], "answer": 1},
+        {"id": "git3", "question": "Which command creates a new branch and switches to it?", "options": ["git branch -d feature", "git switch -c feature", "git merge feature"], "answer": 1},
+        {"id": "git4", "question": "What does git clone do?", "options": ["Creates a copy of a remote repository on your computer", "Deletes a branch", "Saves your staged changes"], "answer": 0}
+      ],
+      "creative": {
+        "id": "git-c1",
+        "question": "Your teammate pushed changes to main. Write the Git commands, in order, to save your own work, bring their changes into your local main branch, and then push.",
+        "rubric": "Full marks: git add and git commit for own work; git pull (or git fetch followed by git merge) to bring in the teammate's changes; git push at the end; a mention of resolving conflicts if they appear. Deduct for a wrong order or missing steps."
+      }
+    }
+  }
+}
