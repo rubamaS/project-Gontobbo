@@ -64,7 +64,14 @@ public class RoutineController {
             {"days":[{"day":1,"tasks":[{"task":"...","minutes":30}]}]}
             """.formatted(String.join(", ", skills), hours, days);
 
-        String raw = ai.ask(prompt);
+        String raw;
+        try {
+            raw = ai.ask(prompt);
+        } catch (ResponseStatusException e) {
+            System.err.println("ROUTINE AI ERROR: " + e.getReason());
+            throw e;
+        }
+        System.err.println("ROUTINE RAW: " + raw);
         int start = raw.indexOf('{');
         int end = raw.lastIndexOf('}');
         if (start < 0 || end < start) {
