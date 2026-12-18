@@ -46,6 +46,8 @@ public class AiController {
                 HttpResponse.BodyHandlers.ofString());
             if (res.statusCode() != 200) {
                 String b = res.body() == null ? "" : res.body();
+                System.err.println("GEMINI ERROR STATUS: " + res.statusCode());
+System.err.println("GEMINI ERROR BODY: " + b);
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                     "Gemini error " + res.statusCode() + ": " + b.substring(0, Math.min(300, b.length())));
             }
