@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -104,25 +105,27 @@ public class ExamController {
         Map<String, Object> exam = examFor(id);
 
         Map<String, Integer> picks = new HashMap<>();
-if (body.get("mcqAnswers") instanceof List<?> list) {
-    for (Object o : list) {
-        if (o instanceof Map<?, ?> m && m.get("id") != null && m.get("choice") instanceof Number n) {
-            int choice = n.intValue();
-            if (choice < 0) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid answer choice");
+        if (body.get("mcqAnswers") instanceof List<?> list) {
+            for (Object o : list) {
+                if (o instanceof Map<?, ?> m && m.get("id") != null && m.get("choice") instanceof Number n) {
+                    int choice = n.intValue();
+                    if (choice < 0) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid answer choice");
+                    }
+                    picks.put(String.valueOf(m.get("id")), choice);
+                }
             }
-            picks.put(String.valueOf(m.get("id")), choice);
         }
-    }
-}
-Map<String, String> written = new HashMap<>();
-if (body.get("creativeAnswers") instanceof List<?> list) {
-    for (Object o : list) {
-        if (o instanceof Map<?, ?> m && m.get("id") != null && m.get("answer") != null) {
-            written.put(String.valueOf(m.get("id")), String.valueOf(m.get("answer")));
+
+        Map<String, String> written = new HashMap<>();
+        if (body.get("creativeAnswers") instanceof List<?> list) {
+            for (Object o : list) {
+                if (o instanceof Map<?, ?> m && m.get("id") != null && m.get("answer") != null) {
+                    written.put(String.valueOf(m.get("id")), String.valueOf(m.get("answer")));
+                }
+            }
         }
-    }
-}
+
         String csv = null;
         if (body.get("skills") instanceof List<?> sl) {
             List<String> names = new ArrayList<>();
@@ -132,9 +135,26 @@ if (body.get("creativeAnswers") instanceof List<?> list) {
             csv = String.join(",", names);
         }
 
+        List<String> skillList = parseSkills(csv, exam);
+
+        // Start all AI grading at the same time instead of one after another
+        Map<String, CompletableFuture<Map<String, Object>>> grading = new HashMap<>();
+        for (String skill : skillList) {
+            Map<String, Object> e = (Map<String, Object>) exam.get(skill);
+            Map<String, Object> c = (Map<String, Object>) e.get("creative");
+            String answer = written.getOrDefault(String.valueOf(c.get("id")), "");
+            if (!answer.isBlank()) {
+                grading.put(skill, CompletableFuture.supplyAsync(() -> grader.grade(Map.of(
+                    "skill", skill,
+                    "question", c.get("question"),
+                    "rubric", c.get("rubric"),
+                    "answer", answer))));
+            }
+        }
+
         List<Map<String, Object>> results = new ArrayList<>();
         double sum = 0;
-        for (String skill : parseSkills(csv, exam)) {
+        for (String skill : skillList) {
             Map<String, Object> e = (Map<String, Object>) exam.get(skill);
 
             List<Map<String, Object>> mcq = (List<Map<String, Object>>) e.get("mcq");
@@ -147,28 +167,22 @@ if (body.get("creativeAnswers") instanceof List<?> list) {
             }
             int mcqPercent = (int) Math.round(correct * 100.0 / mcq.size());
 
-            Map<String, Object> c = (Map<String, Object>) e.get("creative");
-            String answer = written.getOrDefault(String.valueOf(c.get("id")), "");
             int creativeScore = 0;
             String feedback = "No written answer was submitted.";
-            if (!answer.isBlank()) {
+            CompletableFuture<Map<String, Object>> future = grading.get(skill);
+            if (future != null) {
                 try {
-                    Map<String, Object> g = grader.grade(Map.of(
-                        "skill", skill,
-                        "question", c.get("question"),
-                        "rubric", c.get("rubric"),
-                        "answer", answer));
+                    Map<String, Object> g = future.join();
                     creativeScore = ((Number) g.get("score")).intValue();
                     feedback = String.valueOf(g.get("feedback"));
-                } catch (ResponseStatusException ex) {
-    throw new ResponseStatusException(
-        HttpStatus.SERVICE_UNAVAILABLE,
-        "AI grading is temporarily unavailable. Please submit again later."
-    );
-}
+                } catch (RuntimeException ex) {
+                    throw new ResponseStatusException(
+                        HttpStatus.SERVICE_UNAVAILABLE,
+                        "AI grading is temporarily unavailable. Please submit again later.");
+                }
             }
 
-            int proficiency = (int) Math.round( 0.4 * mcqPercent + 0.6 * creativeScore);
+            int proficiency = (int) Math.round(0.4 * mcqPercent + 0.6 * creativeScore);
             String level = proficiency >= 70 ? "Strong" : proficiency >= 40 ? "Partial" : "Weak";
             sum += proficiency;
 
