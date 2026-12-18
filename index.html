@@ -1913,7 +1913,7 @@ setRole = function (key) { _setRoleOriginal(key); loadLiveSkills(key); };
 }
 
 // TEMPORARY: one written task per skill. Ask your teammate to move these to the backend.
-const TASKS = {
+const EXAM_TASKS = {
   "HTML": { question: "Explain why semantic tags like <nav> and <header> are better than using only <div>.",
             rubric: "Should mention accessibility or screen readers, SEO, and code readability." },
   "CSS": { question: "Explain the difference between margin and padding.",
@@ -1926,11 +1926,11 @@ const TASKS = {
 
 // Builds one text box per skill that has a task
 function taskBoxesHtml() {
-  const skills = [...new Set(liveQuiz.questions.map(q => q.skill))].filter(s => TASKS[s]);
+  const skills = [...new Set(liveQuiz.questions.map(q => q.skill))].filter(s => EXAM_TASKS[s]);
   return skills.map(s => `
     <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
       <div class="text-xs text-brand-700 font-bold">${esc(s)}: written task</div>
-      <p class="font-medium text-slate-900 text-sm">${esc(TASKS[s].question)}</p>
+      <p class="font-medium text-slate-900 text-sm">${esc(EXAM_TASKS[s].question)}</p>
       <textarea data-task-skill="${esc(s)}" rows="4" placeholder="Type your answer…"
         class="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-sm"></textarea>
       <div class="text-xs text-slate-500"></div>
@@ -1944,7 +1944,7 @@ async function gradeOneTask(skill, answer, box) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const d = await apiPost("/api/ai/grade", {
-        skill, question: TASKS[skill].question, rubric: TASKS[skill].rubric, answer
+        skill, question: EXAM_TASKS[skill].question, rubric: EXAM_TASKS[skill].rubric, answer
       });
       box.textContent = "Task score " + d.score + "/100. " + d.feedback;
       return d.score;
