@@ -1912,6 +1912,65 @@ setRole = function (key) { _setRoleOriginal(key); loadLiveSkills(key); };
   return res.json();
 }
 
+// TEMPORARY: one written task per skill. Ask your teammate to move these to the backend.
+const TASKS = {
+  "HTML": { question: "Explain why semantic tags like <nav> and <header> are better than using only <div>.",
+            rubric: "Should mention accessibility or screen readers, SEO, and code readability." },
+  "CSS": { question: "Explain the difference between margin and padding.",
+           rubric: "Padding is space inside the border; margin is space outside the border. Should mention both." },
+  "JavaScript": { question: "Explain the difference between let, const and var.",
+                  rubric: "Should mention block scope vs function scope, const cannot be reassigned, var is hoisted." },
+  "Git": { question: "Explain how you would undo your last commit.",
+           rubric: "Should mention git reset or git revert and the difference between them." }
+};
+
+// Builds one text box per skill that has a task
+function taskBoxesHtml() {
+  const skills = [...new Set(liveQuiz.questions.map(q => q.skill))].filter(s => TASKS[s]);
+  return skills.map(s => `
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+      <div class="text-xs text-brand-700 font-bold">${esc(s)}: written task</div>
+      <p class="font-medium text-slate-900 text-sm">${esc(TASKS[s].question)}</p>
+      <textarea data-task-skill="${esc(s)}" rows="4" placeholder="Type your answer…"
+        class="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-sm"></textarea>
+      <div class="text-xs text-slate-500"></div>
+    </div>`).join("");
+}
+
+// Sends one answer to the AI grader (one retry if it fails). Returns 0-100, or null if grading failed.
+async function gradeOneTask(skill, answer, box) {
+  if (!answer.trim()) { box.textContent = "No answer given: 0/100"; return 0; }
+  box.textContent = "Grading…";
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const d = await apiPost("/api/ai/grade", {
+        skill, question: TASKS[skill].question, rubric: TASKS[skill].rubric, answer
+      });
+      box.textContent = "Task score " + d.score + "/100. " + d.feedback;
+      return d.score;
+    } catch (e) { console.warn("Grade failed:", e); }
+  }
+  box.textContent = "Grading failed for this task. Your MCQ score is used instead.";
+  return null;
+}
+
+// Grades all tasks at the same time, then combines: 40% MCQ + 60% task
+async function gradeLiveTasks() {
+  const boxes = [...document.querySelectorAll("[data-task-skill]")];
+  const scores = await Promise.all(boxes.map(b =>
+    gradeOneTask(b.dataset.taskSkill, b.value, b.nextElementSibling)));
+  boxes.forEach((b, i) => {
+    const row = liveQuizResult.scores.find(s => s.skill === b.dataset.taskSkill);
+    if (!row) return;
+    row.taskScore = scores[i];
+    row.finalScore = scores[i] === null ? row.quizScore
+                   : Math.round(0.4 * row.quizScore + 0.6 * scores[i]);
+  });
+  liveQuizResult.scores.forEach(s => { if (s.finalScore === undefined) s.finalScore = s.quizScore; });
+  liveQuizResult.finalOverall = Math.round(
+    liveQuizResult.scores.reduce((a, s) => a + s.finalScore, 0) / liveQuizResult.scores.length);
+}
+
 let liveQuiz = null;
 let liveQuizResult = null;
 const liveAnswers = {};
@@ -1935,7 +1994,7 @@ async function loadLiveQuiz() {
             <span>${esc(o)}</span>
           </label>`).join("")}
       </div>`).join("") +
-      '<button onclick="submitLiveQuiz()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Submit answers</button>';
+      taskBoxesHtml() + '<button onclick="submitLiveQuiz()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Submit answers</button>';
   } catch (e) {
     console.warn("Quiz failed:", e);
     document.getElementById("liveQuizBox").innerHTML = "";
@@ -1943,33 +2002,44 @@ async function loadLiveQuiz() {
   }
 }
 
+let liveSubmitting = false;
+
 async function submitLiveQuiz() {
   const status = document.getElementById("liveQuizStatus");
+  if (!liveQuiz) return;
   const answers = Object.keys(liveAnswers).map(id => ({ id: Number(id), choice: liveAnswers[id] }));
-  if (!liveQuiz || answers.length < liveQuiz.questions.length) {
+  if (answers.length < liveQuiz.questions.length) {
     status.textContent = "Please answer all " + liveQuiz.questions.length + " questions first.";
     return;
   }
+  if (liveSubmitting) return;
+  liveSubmitting = true;
   status.textContent = "Checking your answers…";
   try {
     liveQuizResult = await apiPost("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/quiz/submit", { answers });
-   status.textContent = "Done. Roadmap ready in Step 4."; loadLiveRoadmap();
+    status.textContent = "Grading your written answers…";
+    await gradeLiveTasks();
+    status.textContent = "Done. Roadmap ready in Step 4.";
+    loadLiveRoadmap();
     document.getElementById("liveQuizResult").innerHTML =
-      '<div class="text-sm font-bold text-slate-900">Overall: ' + liveQuizResult.overallPercent + '%</div>' +
+      '<div class="text-sm font-bold text-slate-900">Overall: ' + liveQuizResult.finalOverall + '%</div>' +
       liveQuizResult.scores.map(s => `
         <div class="flex justify-between text-xs text-slate-700">
-          <span>${esc(s.skill)}</span><span>${s.correct}/${s.total} correct (${s.quizScore}%)</span>
+          <span>${esc(s.skill)}</span>
+          <span>${s.finalScore}% (MCQ ${s.correct}/${s.total}${s.taskScore != null ? ", task " + s.taskScore + "%" : ""})</span>
         </div>`).join("");
   } catch (e) {
     console.warn("Submit failed:", e);
     status.textContent = "Could not check your answers. Please try again.";
+  } finally {
+    liveSubmitting = false;
   }
 }
   let liveRoadmapData = null;
 
 async function loadLiveRoadmap() {
   if (!liveQuizResult) return;
-  const body = { skills: liveQuizResult.scores.map(s => ({ skill: s.skill, quizScore: s.quizScore })) };
+  const body = { skills: liveQuizResult.scores.map(s => ({ skill: s.skill, quizScore: s.finalScore ?? s.quizScore })) };
   try {
     liveRoadmapData = await apiPost("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/roadmap", body);
   } catch (e) {
