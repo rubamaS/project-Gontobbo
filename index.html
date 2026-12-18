@@ -579,6 +579,7 @@
         <div id="milestonesContainer" class="space-y-3"></div>
       </div>
 
+      <div id="companyBox" class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3"></div>
       <div class="flex items-center justify-between pt-4 border-t border-slate-200">
         <button onclick="goToStep(4)" class="text-xs px-4 py-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200" data-i18n="s5.back">← Back to Roadmap</button>
         <button onclick="goToStep(0)" class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm transition cursor-pointer" data-i18n="s5.restart">Restart Demo</button>
@@ -2174,6 +2175,48 @@ async function submitExam() {
     if (btn) { btn.disabled = false; btn.textContent = "Submit exam"; }
   }
 }  
+/* ---------- Company view (SAMPLE data, demo payment) ---------- */
+const CANDIDATES = [
+  { id: 1, name: "Nadia R.", skills: ["HTML", "CSS", "JavaScript", "Git"], score: 82, salary: 30000 },
+  { id: 2, name: "Rafi A.", skills: ["JavaScript", "React", "Git"], score: 75, salary: 35000 },
+  { id: 3, name: "Mim K.", skills: ["Excel", "SQL"], score: 88, salary: 28000 },
+  { id: 4, name: "Sami H.", skills: ["SEO", "Copywriting"], score: 70, salary: 25000 }
+];
+const contacted = new Set();
+let companyQuery = "";
+
+function renderCompany() {
+  const box = document.getElementById("companyBox");
+  if (!box) return;
+  const q = companyQuery.trim().toLowerCase();
+  const list = CANDIDATES.filter(c => !q || c.skills.some(s => s.toLowerCase().includes(q)));
+  box.innerHTML =
+    '<h3 class="text-sm font-bold text-slate-900">Company view: find verified candidates <span class="font-normal text-xs text-slate-500">(sample data, demo payment)</span></h3>' +
+    '<input type="text" value="' + esc(companyQuery) + '" oninput="companyQuery=this.value;renderCompany()" placeholder="Search a skill, e.g. SQL" class="up-input" />' +
+    (list.length ? list.map(c => {
+      const fee = Math.round(c.salary * 0.25);
+      return `
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-bold text-slate-900 text-sm">${esc(c.name)} · verified ${c.score}%</div>
+          <div class="text-xs text-slate-500">${c.skills.map(esc).join(", ")}</div>
+        </div>
+        ${contacted.has(c.id)
+          ? '<span class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">Contact unlocked ✓</span>'
+          : `<button onclick="contactCandidate(${c.id}, ${fee})" class="shrink-0 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs">Contact · ৳${fee}</button>`}
+      </div>`;
+    }).join("") : '<p class="text-xs text-slate-500">No candidates match this skill.</p>');
+}
+
+function contactCandidate(id, fee) {
+  if (confirm("DEMO payment of ৳" + fee + " (25% of one month's salary) to unlock contact. No real money. Continue?")) {
+    contacted.add(id);
+    renderCompany();
+  }
+}
+
+const _goToStepBeforeCompany = goToStep;
+goToStep = function (step) { _goToStepBeforeCompany(step); if (step === 5) renderCompany(); };
 let liveRoadmapData = null;
 
 async function loadLiveRoadmap() {
