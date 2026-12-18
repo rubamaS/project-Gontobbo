@@ -102,6 +102,16 @@ public class ExamController {
     @PostMapping("/api/roles/{id}/exam/submit")
     public Map<String, Object> submit(@PathVariable int id, @RequestBody Map<String, Object> body) {
         Map<String, Object> exam = examFor(id);
+        int choice = n.intValue();
+
+if (choice < 0) {
+    throw new ResponseStatusException(
+        HttpStatus.BAD_REQUEST,
+        "Invalid answer choice"
+    );
+}
+
+picks.put(String.valueOf(m.get("id")), choice);
 
         Map<String, Integer> picks = new HashMap<>();
         if (body.get("mcqAnswers") instanceof List<?> list) {
@@ -157,11 +167,14 @@ public class ExamController {
                     creativeScore = ((Number) g.get("score")).intValue();
                     feedback = String.valueOf(g.get("feedback"));
                 } catch (ResponseStatusException ex) {
-                    feedback = "AI grading is unavailable right now. Please try again.";
-                }
+    throw new ResponseStatusException(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        "AI grading is temporarily unavailable. Please submit again later."
+    );
+}
             }
 
-            int proficiency = (int) Math.round(0.5 * mcqPercent + 0.5 * creativeScore);
+            int proficiency = (int) Math.round( 0.4 * mcqPercent + 0.6 * creativeScore);
             String level = proficiency >= 70 ? "Strong" : proficiency >= 40 ? "Partial" : "Weak";
             sum += proficiency;
 
