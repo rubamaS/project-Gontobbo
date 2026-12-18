@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -35,9 +37,17 @@ public class GapController {
                 if (o instanceof Map<?, ?> m && m.get("skill") != null) {
                     String name = String.valueOf(m.get("skill")).trim().toLowerCase();
                     int score = -1;
-                    if (m.get("quizScore") instanceof Number n) {
-                        score = n.intValue();
-                    }
+
+if (m.get("quizScore") instanceof Number n) {
+    score = n.intValue();
+
+    if (score < -1 || score > 100) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Skill scores must be between 0 and 100, or -1 for no score"
+        );
+    }
+}
                     student.put(name, score);
                 }
             }
@@ -54,7 +64,7 @@ public class GapController {
 
             String status;
             double weight;
-            if (score == null) {
+            if (score == null || score < 0) {
                 status = "Missing";
                 weight = 0;
                 missing++;
