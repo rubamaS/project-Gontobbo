@@ -10,7 +10,11 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOriginPatterns("http://localhost:*", "https://*.netlify.app")
+                .allowedOriginPatterns(
+        "http://localhost:*",
+        "http://127.0.0.1:*",
+        "https://*.netlify.app",
+        "https://rubamas.github.io")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS");
     }
 }
