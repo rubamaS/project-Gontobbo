@@ -58,16 +58,15 @@ public class AiController {
         }
     }
 
-    /** Sends one prompt to Gemini and returns the text of the answer. */
     @SuppressWarnings("unchecked")
-    public String ask(String prompt) {
+    private String askOnce(String prompt) {
         Map<String, Object> body = Map.of(
             "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))));
         String json = mapper.writeValueAsString(body);
 
         HttpRequest.Builder builder = HttpRequest.newBuilder(
                 URI.create(BASE + "/models/" + model() + ":generateContent"))
-            .timeout(Duration.ofSeconds(60))
+            .timeout(Duration.ofSeconds(25))
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(json));
 
@@ -80,6 +79,27 @@ public class AiController {
         } catch (RuntimeException e) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Unexpected answer from Gemini");
         }
+    }
+
+    /** Sends one prompt to Gemini and returns the answer. Tries up to 3 times. */
+    public String ask(String prompt) {
+        ResponseStatusException last = null;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            try {
+                return askOnce(prompt);
+            } catch (ResponseStatusException e) {
+                last = e;
+                if (attempt < 3) {
+                    try {
+                        Thread.sleep(1500L * attempt);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+            }
+        }
+        throw last;
     }
 
     @GetMapping("/api/ai/test")
