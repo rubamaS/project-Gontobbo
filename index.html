@@ -478,7 +478,7 @@
       <div class="rounded-2xl bg-white border border-brand-200 p-6 space-y-4">
       <div class="flex items-center justify-between gap-2">
        <h3 class="text-base font-bold text-slate-900">Live skill quiz (from our backend)</h3>
-       <button onclick="loadLiveQuiz()" class="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Load quiz</button>
+       <button onclick="loadExam()" class="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Load quiz</button>
       </div>
   <p id="liveQuizStatus" class="text-xs text-slate-500">Press Load quiz. The first request can take up to a minute if the server was asleep.</p>
   <div id="liveQuizBox" class="space-y-4"></div>
@@ -2035,7 +2035,146 @@ async function submitLiveQuiz() {
     liveSubmitting = false;
   }
 }
-  let liveRoadmapData = null;
+/* ---------- NEW EXAM FLOW (uses /exam and /exam/submit) ---------- */
+let liveExam = null;
+const examPicks = {};
+let examSubmitting = false;
+
+function setExamPick(id, choice) { examPicks[id] = choice; }
+
+/* Offline sample exam (used only if the server is down) */
+const SAMPLE_EXAM = {
+  sample: true,
+  role: "Offline sample exam",
+  sections: [{
+    skill: "Git",
+    mcq: [
+      { id: "s-git1", question: "Which command stages all changes for the next commit?", options: ["git push", "git commit -m", "git add ."] },
+      { id: "s-git2", question: "Which command uploads your commits to GitHub?", options: ["git pull", "git push", "git clone"] }
+    ],
+    creative: { id: "s-git-c1", question: "Write the Git commands to save your work and push it." }
+  }]
+};
+const SAMPLE_KEY = { "s-git1": 2, "s-git2": 1 };
+
+function sampleExamResult(mcqAnswers, creativeAnswers) {
+  const correct = mcqAnswers.filter(a => SAMPLE_KEY[a.id] === a.choice).length;
+  const mcqPercent = Math.round(correct * 100 / 2);
+  const text = ((creativeAnswers[0] && creativeAnswers[0].answer) || "").toLowerCase();
+  const hits = ["add", "commit", "push"].filter(w => text.includes(w)).length;
+  const creativeScore = Math.round(hits * 100 / 3);
+  const p = Math.round(0.4 * mcqPercent + 0.6 * creativeScore);
+  return {
+    overallPercent: p,
+    results: [{ skill: "Git", mcqCorrect: correct, mcqTotal: 2, mcqPercent, creativeScore,
+      feedback: "Offline sample mode: simple keyword check, not the real AI grader.",
+      proficiencyPercent: p, level: p >= 70 ? "Strong" : p >= 40 ? "Partial" : "Weak" }]
+  };
+}
+
+async function loadExam() {
+  const status = document.getElementById("liveQuizStatus");
+  const box = document.getElementById("liveQuizBox");
+  status.textContent = "Loading exam… (the server can take up to a minute to wake up)";
+  box.innerHTML = "";
+  document.getElementById("liveQuizResult").innerHTML = "";
+  Object.keys(examPicks).forEach(k => delete examPicks[k]);
+  try {
+    liveExam = await apiGet("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/exam").catch(() => SAMPLE_EXAM);
+    if (!liveExam || !liveExam.sections || !liveExam.sections.length) throw new Error("empty exam");
+    status.textContent = liveExam.role + ": " + liveExam.sections.length +
+      " skills. Answer every multiple-choice question and write your answers.";
+    box.innerHTML = liveExam.sections.map(sec => `
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+        <div class="text-sm text-brand-700 font-bold">${esc(sec.skill)}</div>
+        ${sec.mcq.map(q => `
+          <div class="space-y-2">
+            <p class="font-medium text-slate-900 text-sm">${esc(q.question)}</p>
+            ${q.options.map((o, oi) => `
+              <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 cursor-pointer">
+                <input type="radio" name="ex_${esc(q.id)}" onchange="setExamPick('${esc(q.id)}', ${oi})" class="accent-brand-500" />
+                <span>${esc(o)}</span>
+              </label>`).join("")}
+          </div>`).join("")}
+        <div class="space-y-2 pt-2 border-t border-slate-200">
+          <div class="text-xs text-brand-700 font-bold">${esc(sec.skill)}: written task</div>
+          <p class="font-medium text-slate-900 text-sm">${esc(sec.creative.question)}</p>
+          <textarea data-creative-id="${esc(sec.creative.id)}" rows="5" placeholder="Type your answer…"
+            class="mono w-full p-2.5 rounded-lg bg-white border border-slate-200 text-sm"></textarea>
+        </div>
+      </div>`).join("") +
+      '<button id="examSubmitBtn" onclick="submitExam()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Submit exam</button>';
+  } catch (e) {
+    console.warn("Exam failed:", e);
+    status.textContent = "Could not load the exam. Please try again in a minute.";
+  }
+}
+
+async function submitExam() {
+  const status = document.getElementById("liveQuizStatus");
+  if (!liveExam || examSubmitting) return;
+
+  const mcqAnswers = [];
+  let totalMcq = 0;
+  liveExam.sections.forEach(sec => sec.mcq.forEach(q => {
+    totalMcq++;
+    if (examPicks[q.id] !== undefined) mcqAnswers.push({ id: q.id, choice: examPicks[q.id] });
+  }));
+  if (mcqAnswers.length < totalMcq) {
+    status.textContent = "Please answer all " + totalMcq + " multiple-choice questions first.";
+    return;
+  }
+
+  const creativeAnswers = [...document.querySelectorAll("[data-creative-id]")]
+    .map(t => ({ id: t.dataset.creativeId, answer: t.value }));
+  const skills = liveExam.sections.map(s => s.skill);
+
+  examSubmitting = true;
+  const btn = document.getElementById("examSubmitBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "Grading…"; }
+  status.textContent = "AI is grading your written answers. This can take 10 to 60 seconds, please wait…";
+
+  try {
+    const r = liveExam.sample
+      ? sampleExamResult(mcqAnswers, creativeAnswers)
+      : await apiPost("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/exam/submit",
+                      { skills, mcqAnswers, creativeAnswers });
+
+    liveQuizResult = { scores: r.results.map(x => ({
+      skill: x.skill, quizScore: x.proficiencyPercent, finalScore: x.proficiencyPercent })) };
+    loadLiveRoadmap();
+
+    const aiFailed = r.results.some(x => String(x.feedback).startsWith("AI grading is unavailable"));
+    status.textContent = aiFailed
+      ? "Some written answers could not be graded by the AI, so those scores are too low. Please submit again."
+      : "Done. Your roadmap is ready in Step 4.";
+
+    document.getElementById("liveQuizResult").innerHTML =
+      '<div class="text-sm font-bold text-slate-900">Overall: ' + esc(r.overallPercent) + '%</div>' +
+      r.results.map(x => {
+        const st = STYLE[x.level === "Strong" ? "strong" : x.level === "Partial" ? "partial" : "missing"];
+        return `
+        <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-900 text-sm">${esc(x.skill)}</span>
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${st.badge}">${esc(x.level)} · ${esc(x.proficiencyPercent)}%</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full ${st.bar}" style="width:${Number(x.proficiencyPercent)}%"></div>
+          </div>
+          <div class="text-[11px] text-slate-500">MCQ ${esc(x.mcqCorrect)}/${esc(x.mcqTotal)} (${esc(x.mcqPercent)}%) · Task ${esc(x.creativeScore)}%</div>
+          <div class="text-xs text-slate-600">${esc(x.feedback)}</div>
+        </div>`;
+      }).join("");
+  } catch (e) {
+    console.warn("Exam submit failed:", e);
+    status.textContent = "Could not submit the exam. Please try again.";
+  } finally {
+    examSubmitting = false;
+    if (btn) { btn.disabled = false; btn.textContent = "Submit exam"; }
+  }
+}  
+let liveRoadmapData = null;
 
 async function loadLiveRoadmap() {
   if (!liveQuizResult) return;
