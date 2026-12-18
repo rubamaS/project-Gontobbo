@@ -8,6 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,6 +32,13 @@ public class ExamController {
 
     private final Map<String, Object> data;
     private final GradeController grader;
+
+    // Our own pool of threads so several AI gradings can run at the same time
+    private final ExecutorService gradingPool = Executors.newFixedThreadPool(8, r -> {
+        Thread t = new Thread(r);
+        t.setDaemon(true);
+        return t;
+    });
 
     @SuppressWarnings("unchecked")
     public ExamController(GradeController grader) throws IOException {
@@ -148,7 +157,7 @@ public class ExamController {
                     "skill", skill,
                     "question", c.get("question"),
                     "rubric", c.get("rubric"),
-                    "answer", answer))));
+                    "answer", answer)), gradingPool));
             }
         }
 
