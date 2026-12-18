@@ -1,0 +1,119 @@
+PROJECT: Gontobbo, a skill verification and career roadmap website.
+MY ROLE: I am the frontend developer. I am a beginner in web development.
+Please explain things in simple words and give code I can paste.
+Last updated: 18 Dec 2026 (evening).
+
+REPO (project-Gontobbo):
+- index.html : the whole website (my part). Plain HTML + Tailwind CDN + JavaScript, no React.
+  It is a big file (2100+ lines). It already contains its own constants:
+  ROLES (web, data, mkt) and SKILLS (ids like htmlcss, js, git, rest, excel, sql...).
+  The existing code already calls the real backend (apiGet, apiPost, loadRolesFromApi, loadLiveSkills)
+  and falls back to SAMPLE data when the backend is not reachable.
+- backend/ : Java Spring Boot server (teammate). Live on Render:
+  https://gontobbo-backend.onrender.com  (free tier, can sleep 30-60 s on first call)
+  Controllers: Role, Skill, Gap, Quiz, Roadmap, Health, Exam (new), plus CorsConfig.
+- data/ : jobs.csv (job ads), BuildSkills.java (counts skills), skills.json (skill counts per role).
+- docs/ : notes.
+
+HOW I VIEW AND TEST THE SITE:
+- Public site: https://rubamas.github.io/project-Gontobbo/ (GitHub Pages).
+  It only changes AFTER I commit and push. Wait 1-2 minutes, then hard refresh (Ctrl+Shift+R).
+- Safer way to test before pushing: right-click index.html -> Open with Live Server
+  (opens at 127.0.0.1:5500). Save with Ctrl+S, refresh with Ctrl+R.
+- To see errors: press F12 -> Console tab (red lines). Network tab shows failed backend calls.
+- Only commit when the page works, so my teammate and the public link never get a broken page.
+
+BACKEND ADDRESSES CONFIRMED (tested, seen in code, or confirmed by teammate):
+1. GET  /api/roles
+   -> [{"name":"Junior Web Developer","id":1},{"name":"Data Analyst","id":2},{"name":"Digital Marketer","id":3}]
+2. GET  /api/roles/{id}/skills   (seen in the Console: the page calls it to load role skills)
+3. NEW EXAM API (teammate says it is live, not yet tested by me):
+   GET  /api/roles/{id}/exam?skills=Git,HTML
+        -> sections with 4 MCQs and 1 written question per skill (no answers included).
+        MCQ ids are text like "git1"; written question ids look like "git-c1".
+        Use these ids when submitting.
+   POST /api/roles/{id}/exam/submit
+        Send {"skills":["Git"],"mcqAnswers":[{"id":"git1","choice":2}],
+              "creativeAnswers":[{"id":"git-c1","answer":"..."}]}
+        -> {overallPercent, results:[{skill, mcqPercent, creativeScore, feedback,
+                                      proficiencyPercent, level (Strong/Partial/Weak)}]}
+        The written answer is graded by AI and can take a few seconds -> show a LOADING state.
+   "choice" starts at 0 (position in the options list: first option = 0). Confirmed by teammate.
+   Current server formula: proficiencyPercent = round(0.5*mcqPercent + 0.5*creativeScore).
+   Known server gaps: a skill with no written question crashes the server (error);
+   a blank written answer scores 0, so that skill can reach at most 50%.
+4. OLD QUIZ API (used by my current page code, to be replaced by the exam API):
+   GET  /api/roles/{id}/quiz  -> {role, questions:[{id, skill, question, options:[...]}]}
+        Only 4 web skills (HTML, CSS, JavaScript, Git), 2 MCQs each.
+   POST /api/roles/{id}/quiz/submit  Send {"answers":[{"id":1,"choice":0}]}
+        -> {role, overallPercent, scores:[{skill, correct, total, quizScore}]}
+        The server marks ALL questions of the role, so unanswered ones count as wrong.
+5. POST /api/ai/grade   (tested, works)
+   Send {skill, question, rubric, answer} -> {skill, score 0-100, feedback}
+   Used by my current gradeLiveTasks(). The new exam API grades written answers itself.
+NOT YET CHECKED: Gap, Roadmap, Health controllers (their addresses are unknown).
+   Find them in VS Code: Ctrl+Shift+F, search "Mapping".
+
+APP FLOW:
+CV upload -> compare with top 10 skills of the role -> see missing skills ->
+exam (4 MCQ + 1-2 tasks) -> AI scores % per skill -> paid courses (demo payment) ->
+roadmap + AI daily routine + completion % -> final exam -> CV published.
+Company side: search CVs, contact fee 25-50% of a month's salary, hiring fee one month's salary.
+Demo: REAL = top 10 skills, CV comparison, exam, AI scoring, AI daily routine.
+      SAMPLE = payments, course videos, company search page.
+
+SCORING RULE (my decision): skill % = 40% MCQ + 60% task (MCQ only if the skill has no task).
+The server currently uses 50/50 and crashes when a skill has no written question.
+-> Ask teammate to change it to 0.4 / 0.6 and add the MCQ-only fallback in ExamController.java.
+
+CURRENT EXAM CODE IN index.html (old quiz flow, to be rewritten for the exam API):
+- loadLiveQuiz()   lines ~1978-2003: GET /quiz, builds MCQ radio buttons (choice = option index, 0-based),
+                   adds taskBoxesHtml() and a Submit button.
+- submitLiveQuiz() lines ~2017-2037: needs all MCQs answered, POST /quiz/submit, then gradeLiveTasks(),
+                   loadLiveRoadmap(), shows finalOverall and per-skill finalScore (+ task score).
+- Names already used (do NOT redeclare): liveQuiz, liveAnswers, liveQuizResult, liveSubmitting,
+  ROLE_ID_BY_KEY, roleKey, apiGet, apiPost, esc, taskBoxesHtml, gradeLiveTasks, loadLiveRoadmap,
+  TASKS (original app tasks, ~line 1257), EXAM_TASKS (temporary exam tasks, ~line 1916).
+- Page elements used: liveQuizStatus, liveQuizBox, liveQuizResult.
+
+PROBLEMS FOUND AND FIXED (18 Dec 2026):
+1. Page was blank (empty logo box, buttons did nothing).
+   Cause: "Identifier 'TASKS' has already been declared" (SyntaxError). The file had TWO
+   const TASKS: the original app one (around line 1257) and the new exam one (around line 1916).
+   One script error stops ALL the code, which also caused "closeIntro is not defined".
+   Fix: renamed the NEW one to EXAM_TASKS and changed only the places that use it.
+   The original TASKS at line 1257 is untouched. Do NOT use Replace All on "TASKS".
+   Result: page works again. roleSelect appeared 3 times; no "already declared" error remained.
+2. Public site could not reach the backend: "blocked by CORS policy" + 403 Forbidden.
+   Cause: CorsConfig.java only allowed "http://localhost:*" and "https://*.netlify.app".
+   Fix (backend): allowedOriginPatterns now needs
+     "http://localhost:*", "http://127.0.0.1:*", "https://*.netlify.app", "https://rubamas.github.io"
+   (site address only: no /project-Gontobbo, no trailing /).
+   STATUS: teammate says the deploy is done and the exam endpoints are live.
+   TO VERIFY: open the public page, Ctrl+Shift+R, Console must show no 403 / CORS errors.
+
+STATUS:
+- AI grading API: works.
+- Backend exam API: live (per teammate), not yet tested from my page.
+- My page still uses the OLD quiz flow. It has not been switched to /exam and /exam/submit yet.
+- The full exam (MCQs -> written answers -> grade -> bars) is NOT YET TESTED end to end.
+- Tasks and rubrics are temporary, hardcoded in the frontend (EXAM_TASKS). They can be removed
+  once the page uses the new exam API.
+Unknown: whether real PDF reading works.
+
+MISSING / ASK TEAMMATES:
+- Change scoring to 40/60 and add the MCQ-only fallback (see SCORING RULE).
+- More MCQs and more skills in the exam (PHP, React, Laravel, Data Analyst, Digital Marketer...).
+- Which backend address returns the top 10 skills per role (SkillController?) and the roadmap (RoadmapController?).
+- Merge duplicate skills (HTML/HTML5, CSS/CSS3, React/React.js, Git/GitHub) and drop vague ones.
+
+NEXT STEPS:
+1. Verify the CORS fix on the public site (no 403 in the Console).
+2. Open /api/roles/1/exam?skills=Git,HTML in a tab and check the ids and shape.
+3. Rewrite loadLiveQuiz() and submitLiveQuiz() to use /exam and /exam/submit:
+   load for the user's missing skills, show 4 MCQs + written box per skill, show a loading message
+   while the AI grades, show proficiencyPercent and level (Strong/Partial/Weak) as result bars.
+   Use new names that do not clash with the list above.
+4. Test end to end, then remove EXAM_TASKS if it is no longer used.
+5. Commit a working version, for example "Use new exam API".
+6. Results page, then courses, demo payment, roadmap, final exam, company page.
