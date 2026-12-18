@@ -102,33 +102,27 @@ public class ExamController {
     @PostMapping("/api/roles/{id}/exam/submit")
     public Map<String, Object> submit(@PathVariable int id, @RequestBody Map<String, Object> body) {
         Map<String, Object> exam = examFor(id);
-        int choice = n.intValue();
-
-if (choice < 0) {
-    throw new ResponseStatusException(
-        HttpStatus.BAD_REQUEST,
-        "Invalid answer choice"
-    );
-}
-
-picks.put(String.valueOf(m.get("id")), choice);
 
         Map<String, Integer> picks = new HashMap<>();
-        if (body.get("mcqAnswers") instanceof List<?> list) {
-            for (Object o : list) {
-                if (o instanceof Map<?, ?> m && m.get("id") != null && m.get("choice") instanceof Number n) {
-                    picks.put(String.valueOf(m.get("id")), n.intValue());
-                }
+if (body.get("mcqAnswers") instanceof List<?> list) {
+    for (Object o : list) {
+        if (o instanceof Map<?, ?> m && m.get("id") != null && m.get("choice") instanceof Number n) {
+            int choice = n.intValue();
+            if (choice < 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid answer choice");
             }
+            picks.put(String.valueOf(m.get("id")), choice);
         }
-        Map<String, String> written = new HashMap<>();
-        if (body.get("creativeAnswers") instanceof List<?> list) {
-            for (Object o : list) {
-                if (o instanceof Map<?, ?> m && m.get("id") != null && m.get("answer") != null) {
-                    written.put(String.valueOf(m.get("id")), String.valueOf(m.get("answer")));
-                }
-            }
+    }
+}
+Map<String, String> written = new HashMap<>();
+if (body.get("creativeAnswers") instanceof List<?> list) {
+    for (Object o : list) {
+        if (o instanceof Map<?, ?> m && m.get("id") != null && m.get("answer") != null) {
+            written.put(String.valueOf(m.get("id")), String.valueOf(m.get("answer")));
         }
+    }
+}
         String csv = null;
         if (body.get("skills") instanceof List<?> sl) {
             List<String> names = new ArrayList<>();
