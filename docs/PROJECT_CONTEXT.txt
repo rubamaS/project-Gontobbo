@@ -171,7 +171,7 @@ NEXT STEPS:
 3. Connect CV skills to the exam (Part 2).
 4. Practise the demo once with the backend asleep; wake it a few minutes before presenting.
 
-UPDATE 19 DEC 2026 (EVENING):
+UPDATE 19 DEC 2026:
 DONE (frontend, index.html):
 - Company view in Step 5 (box id companyBox): renderCompany() draws the search input once, renderCompanyList() redraws only the list
   (so the cursor stays in the box). Uses CANDIDATES (4 sample candidates), contacted, companyQuery, contactCandidate(id, fee).

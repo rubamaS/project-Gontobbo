@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     if (window.tailwind) tailwind.config = { theme: { extend: { colors: {
       brand: { 50:"#f4f1fc", 100:"#e8e1f8", 200:"#d9cff2", 300:"#bcabe6", 400:"#9a7fd3", 500:"#7e5fc2", 600:"#6c4bb0", 700:"#583b95" },
@@ -1541,10 +1542,51 @@ function syncSliders() {
       $("cvNotFound").textContent = cvState === "done" || cvState === "sample" ? (miss.length ? t("cv.missing", { s: miss.join(", ") }) : t("cv.all")) : "";
     }
     /* Static mockup: the chosen file is not read */
-    function handleCv(input) {
-      const file = input.files && input.files[0]; if (!file) return;
-      $("cvFileName").textContent = file.name;
+    const SKILL_PATTERNS = {
+  htmlcss: /\bhtml5?\b|\bcss3?\b/i,
+  js: /javascript|\bjs\b|es6|node\.?js/i,
+  git: /\bgit\b|github|gitlab/i,
+  rest: /rest(ful)?\s*api|\bapis?\b/i,
+  excel: /excel|spreadsheet|pivot/i,
+  sql: /\bsql\b|mysql|postgres/i,
+  pandas: /pandas|data cleaning/i,
+  bi: /power\s?bi|tableau|dashboard/i,
+  copy: /copywrit|content writing/i,
+  seo: /\bseo\b/i,
+  ads: /google ads|facebook ads|meta ads|ad campaign/i,
+  funnel: /funnel|google analytics|a\/b test/i,
+  python: /\bpython\b/i,
+  react: /\breact(\.?js)?\b/i,
+  figma: /figma/i,
+  office: /\bword\b|powerpoint|ms office/i,
+  comm: /communication/i,
+  team: /teamwork|team player/i
+};
+
+async function handleCv(input) {
+  const file = input.files && input.files[0]; if (!file) return;
+  $("cvFileName").textContent = file.name;
+  const token = ++cvToken;
+  cvFile = file.name; cvState = "reading"; cvFound = []; renderCv();
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    let text = "";
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      text += content.items.map(i => i.str).join(" ") + " ";
     }
+    if (token !== cvToken) return;
+    if (text.trim().length < 20) { cvState = "noText"; cvFound = []; }
+    else { cvFound = Object.keys(SKILL_PATTERNS).filter(id => SKILL_PATTERNS[id].test(text)); cvState = "done"; }
+  } catch (e) {
+    console.warn("CV read failed:", e);
+    if (token !== cvToken) return;
+    cvState = "fail"; cvFound = [];
+  }
+  renderCv();
+}
 
     function reasonText(s, role) {
       switch (s.reason) {
