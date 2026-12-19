@@ -17,10 +17,20 @@ import tools.jackson.databind.json.JsonMapper;
 @RestController
 public class SkillController {
 
+    private static final int TOP_N = 10;
+
     private static final Map<Integer, String> ROLE_NAMES = Map.of(
         1, "Junior Web Developer",
         2, "Data Analyst",
         3, "Digital Marketer"
+    );
+
+    // duplicate names that mean the same skill (lowercase key -> name to keep)
+    private static final Map<String, String> ALIASES = Map.of(
+        "css3", "CSS",
+        "html5", "HTML",
+        "react.js", "React",
+        "apis", "REST APIs"
     );
 
     private final Map<String, Object> data;
@@ -43,13 +53,28 @@ public class SkillController {
         int ads = ((Number) role.get("ads_analysed")).intValue();
         List<Map<String, Object>> rawSkills = (List<Map<String, Object>>) role.get("skills");
 
-        List<Map<String, Object>> skills = new ArrayList<>();
+        // merge duplicates; an ad can mention both names, so keep the higher count
+        Map<String, Integer> merged = new LinkedHashMap<>();
         for (Map<String, Object> s : rawSkills) {
+            String name = String.valueOf(s.get("skill")).trim();
+            String keep = ALIASES.getOrDefault(name.toLowerCase(), name);
             int count = ((Number) s.get("ads_mentioning")).intValue();
+            merged.merge(keep, count, Math::max);
+        }
+
+        // most mentioned first (ties keep the order of the data file), then top 10 only
+        List<Map.Entry<String, Integer>> sorted = new ArrayList<>(merged.entrySet());
+        sorted.sort((a, b) -> b.getValue() - a.getValue());
+        if (sorted.size() > TOP_N) {
+            sorted = sorted.subList(0, TOP_N);
+        }
+
+        List<Map<String, Object>> skills = new ArrayList<>();
+        for (Map.Entry<String, Integer> e : sorted) {
             Map<String, Object> item = new LinkedHashMap<>();
-            item.put("skill", s.get("skill"));
-            item.put("adsMentioning", count);
-            item.put("importancePercent", Math.round(count * 100.0 / ads));
+            item.put("skill", e.getKey());
+            item.put("adsMentioning", e.getValue());
+            item.put("importancePercent", Math.round(e.getValue() * 100.0 / ads));
             skills.add(item);
         }
 
