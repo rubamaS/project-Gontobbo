@@ -32,6 +32,8 @@ public class ExamController {
 
     private final Map<String, Object> data;
     private final GradeController grader;
+    private final ExamResultRepository examResults;
+    private final StudentRepository students;
 
     // Our own pool of threads so several AI gradings can run at the same time
     private final ExecutorService gradingPool = Executors.newFixedThreadPool(8, r -> {
@@ -41,8 +43,10 @@ public class ExamController {
     });
 
     @SuppressWarnings("unchecked")
-    public ExamController(GradeController grader) throws IOException {
+    public ExamController(GradeController grader, ExamResultRepository examResults, StudentRepository students) throws IOException {
         this.grader = grader;
+        this.examResults = examResults;
+        this.students = students;
         try (InputStream in = new ClassPathResource("data/exam.json").getInputStream()) {
             this.data = JsonMapper.builder().build().readValue(in, Map.class);
         }
@@ -124,6 +128,15 @@ public class ExamController {
     @PostMapping("/api/roles/{id}/exam/submit")
     public Map<String, Object> submit(@PathVariable int id, @RequestBody Map<String, Object> body) {
         Map<String, Object> exam = examFor(id);
+
+        // optional: if a studentId is sent, the results are saved for that student
+        Long studentId = null;
+        if (body.get("studentId") instanceof Number sn) {
+            studentId = sn.longValue();
+            if (!students.existsById(studentId)) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No student with this id");
+            }
+        }
 
         Map<String, Integer> picks = new HashMap<>();
         if (body.get("mcqAnswers") instanceof List<?> list) {
@@ -219,9 +232,22 @@ public class ExamController {
             results.add(item);
         }
 
+        // save the results only after all grading worked, so nothing half-saved is left behind
+        boolean saved = false;
+        if (studentId != null) {
+            for (Map<String, Object> r : results) {
+                examResults.save(new ExamResult(
+                    studentId,
+                    String.valueOf(r.get("skill")),
+                    ((Number) r.get("proficiencyPercent")).intValue()));
+            }
+            saved = !results.isEmpty();
+        }
+
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("role", ROLE_NAMES.get(id));
         result.put("overallPercent", results.isEmpty() ? 0 : (int) Math.round(sum / results.size()));
+        result.put("saved", saved);
         result.put("results", results);
         return result;
     }
