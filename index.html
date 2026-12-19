@@ -1541,7 +1541,7 @@ function syncSliders() {
       const miss = role.ids.map((id, i) => cvFound.includes(id) ? null : L(role.skills[i])).filter(Boolean);
       $("cvNotFound").textContent = cvState === "done" || cvState === "sample" ? (miss.length ? t("cv.missing", { s: miss.join(", ") }) : t("cv.all")) : "";
     }
-    /* Static mockup: the chosen file is not read */
+
     const SKILL_PATTERNS = {
   htmlcss: /\bhtml5?\b|\bcss3?\b/i,
   js: /javascript|\bjs\b|es6|node\.?js/i,
@@ -1550,7 +1550,7 @@ function syncSliders() {
   excel: /excel|spreadsheet|pivot/i,
   sql: /\bsql\b|mysql|postgres/i,
   pandas: /pandas|data cleaning/i,
-  bi: /power\s?bi|tableau|dashboard/i,
+  bi: /power\s?bi|tableau|looker|data\s?studio|bi dashboard|business intelligence/i,
   copy: /copywrit|content writing/i,
   seo: /\bseo\b/i,
   ads: /google ads|facebook ads|meta ads|ad campaign/i,
@@ -2116,6 +2116,14 @@ function sampleExamResult(mcqAnswers, creativeAnswers) {
   };
 }
 
+// CV skill id -> exam skill names (only these have real exam questions)
+const EXAM_SKILL_MAP = { htmlcss: ["HTML", "CSS"], js: ["JavaScript"], git: ["Git"] };
+function examSkillsFromCv() {
+  const out = [];
+  (cvFound || []).forEach(id =>
+    (EXAM_SKILL_MAP[id] || []).forEach(s => { if (!out.includes(s)) out.push(s); }));
+  return out;
+}
 async function loadExam() {
   const status = document.getElementById("liveQuizStatus");
   const box = document.getElementById("liveQuizBox");
@@ -2124,7 +2132,9 @@ async function loadExam() {
   document.getElementById("liveQuizResult").innerHTML = "";
   Object.keys(examPicks).forEach(k => delete examPicks[k]);
   try {
-    liveExam = await apiGet("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/exam").catch(() => SAMPLE_EXAM);
+    const picked = roleKey === "web" ? examSkillsFromCv() : [];
+    const qs = picked.length ? "?skills=" + picked.join(",") : "";
+    liveExam = await apiGet("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/exam" + qs).catch(() => SAMPLE_EXAM);
     if (!liveExam || !liveExam.sections || !liveExam.sections.length) throw new Error("empty exam");
     status.textContent = liveExam.role + ": " + liveExam.sections.length +
       " skills. Answer every multiple-choice question and write your answers.";
