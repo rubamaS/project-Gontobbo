@@ -1,7 +1,7 @@
 PROJECT: Gontobbo, a skill verification and career roadmap website.
 TEAM: Team BuildNext, BRAC University (Aethermind 2026).
 WHO DOES WHAT: see the Team section in README.md (frontend, backend, data and content, business and testing).
-Last updated: 19 Dec 2026. Everyone: please edit this file when something changes, and add the date.
+Last updated: 19 Dec 2026 (evening). Everyone: please edit this file when something changes, and add the date.
  
 NOTE FOR AI HELPERS (Claude, ChatGPT, Gemini):
 - Some teammates are beginners in web development. Explain things in simple words and give code that can be pasted.
@@ -113,7 +113,7 @@ STATUS:
 - The full exam (MCQs -> written answers -> grade -> bars) is NOT YET TESTED end to end.
 - Tasks and rubrics are temporary, hardcoded in the frontend (EXAM_TASKS). They can be removed
   once the page uses the new exam API.
-- Unknown: whether real PDF reading works (the CV upload in index.html does not read the file yet).
+- CV PDF reading now works in the browser (see UPDATE 19 DEC EVENING).
  
 MISSING / TO DO (ask the right teammate):
 - BACKEND: change scoring to 40/60 and add the MCQ-only fallback (see SCORING RULE).
@@ -156,7 +156,7 @@ STILL OLD OR NOT DONE:
 - Old functions still in the file but unused: loadLiveQuiz, submitLiveQuiz, gradeLiveTasks, EXAM_TASKS, taskBoxesHtml. Remove only after the real exam is tested.
 - Real exam not tested end to end (needs backend live).
 - Exam data exists only for Junior Web Developer (roles 2 and 3 return 404).
-- Company search page (sample) not added yet.
+- Company search page: added (see UPDATE 19 DEC EVENING).
 - Scoring 40/60 + MCQ-only fallback still to be changed by teammate in ExamController.java.
 
 DECISIONS:
@@ -168,5 +168,30 @@ DEADLINES: Build ends 20 Dec 11:59 PM. Demo day 21 Dec: setup window 10:00 AM to
 NEXT STEPS:
 1. Backend live again (teammate).
 2. Test one full real exam, then remove old quiz code.
-3. Company search page (sample) + demo payment.
+3. Connect CV skills to the exam (Part 2).
 4. Practise the demo once with the backend asleep; wake it a few minutes before presenting.
+
+UPDATE 19 DEC 2026 (EVENING):
+DONE (frontend, index.html):
+- Company view in Step 5 (box id companyBox): renderCompany() draws the search input once, renderCompanyList() redraws only the list
+  (so the cursor stays in the box). Uses CANDIDATES (4 sample candidates), contacted, companyQuery, contactCandidate(id, fee).
+  Contact fee = 25% of salary, DEMO payment (confirm box), labelled "sample data, demo payment". Searching "SQL" shows Mim K.
+  goToStep is wrapped (_goToStepBeforeCompany) so renderCompany() runs when Step 5 opens.
+- CV skill extraction: pdf.js (cdnjs 3.11.174) reads the PDF in the browser (nothing is uploaded). handleCv() reads all pages,
+  then SKILL_PATTERNS (regex per skill id: htmlcss, js, git, rest, excel, sql, pandas, bi, copy, seo, ads, funnel, python, react, figma, office, comm, team)
+  fills cvFound. States: reading / noText / done / fail.
+- Bug fixed: "Identifier 'companyQuery' has already been declared" (a pasted duplicate block). One script error stops ALL buttons.
+  Before pasting code, search the file for the names (let/const) it declares.
+- Harmless Console messages: Tailwind CDN warning, favicon.ico 404, "Blocked script execution in about:blank / about:srcdoc"
+  (from the sandboxed CSS preview iframe).
+
+TESTED:
+- Scanned/image-only PDF -> message "has no readable text. It may be a scanned image." (correct, no OCR). Use a text PDF (Save as PDF from Word/Docs).
+- web_development_resume.pdf found 4 skills (HTML & CSS, JavaScript, SQL, Python). This is correct: the CV has no Git and no REST API.
+  Note: the regex does not yet know C/C++, Java, PHP, Ruby, so those are ignored (they are not in the web role's top 10 anyway).
+
+NEXT (frontend):
+1. Connect CV skills to the real exam: map htmlcss -> HTML,CSS ; js -> JavaScript ; git -> Git ; call /api/roles/1/exam?skills=...
+   Roles 2 and 3 have no exam, so keep the sample quiz for them.
+2. Decide: test the skills FOUND in the CV (verify claims) and the skills MISSING (gap), or only the missing ones.
+3. Commit and push the company view and CV reading (own GitHub account).
