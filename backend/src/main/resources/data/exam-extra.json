@@ -1,0 +1,151 @@
+{
+  "Junior Web Developer": {
+    "PHP": {
+      "mcq": [
+        {"id": "php1", "question": "Which symbol starts every PHP variable name?", "options": ["#", "$", "@"], "answer": 1},
+        {"id": "php2", "question": "Which statement prints text to the page?", "options": ["echo", "write()", "console.log"], "answer": 0},
+        {"id": "php3", "question": "Which superglobal holds data sent by an HTML form that uses the POST method?", "options": ["$_GET", "$_SERVER", "$_POST"], "answer": 2},
+        {"id": "php4", "question": "Which operator joins two strings in PHP?", "options": ["+", ".", "&"], "answer": 1}
+      ],
+      "creative": {
+        "id": "php-c1",
+        "question": "Write a PHP function greet($name) that returns the text Hello, followed by the name, and then one line that prints the result of greet('Sara').",
+        "rubric": "Full marks: a valid function named greet with a parameter that returns (not echoes) the string 'Hello, ' joined to the name using the dot operator or double-quoted interpolation; one line that calls greet with Sara and echoes the result. Deduct for a missing return, wrong joining of strings or syntax errors."
+      }
+    }
+  },
+  "Data Analyst": {
+    "Excel": {
+      "mcq": [
+        {"id": "xl1", "question": "Which formula adds the numbers in cells A1 to A10?", "options": ["=ADD(A1:A10)", "=SUM(A1:A10)", "=TOTAL(A1:A10)"], "answer": 1},
+        {"id": "xl2", "question": "What does VLOOKUP do?", "options": ["Looks up a value in the first column of a table and returns a value from the same row", "Sorts a table alphabetically by one column", "Counts the empty cells in a range"], "answer": 0},
+        {"id": "xl3", "question": "Which feature summarizes large data by grouping and totalling it?", "options": ["Data Validation", "Freeze Panes", "Pivot Table"], "answer": 2},
+        {"id": "xl4", "question": "What does the $ sign in $A$1 do?", "options": ["Formats the cell as currency", "Locks the reference so it does not change when copied", "Marks the cell as text"], "answer": 1}
+      ],
+      "creative": {
+        "id": "xl-c1",
+        "question": "A sheet has Product in column A, Quantity in column B and Price in column C, in rows 2 to 20. Write the formula for the revenue of row 2, the formula for the total revenue of all rows, and one sentence on how you would find the best-selling product.",
+        "rubric": "Full marks: the row formula =B2*C2 or equivalent; a total using SUM of the row results or SUMPRODUCT(B2:B20,C2:C20); a sensible method for the best seller such as sorting by Quantity, a pivot table, or MAX with INDEX and MATCH. Deduct for each missing part."
+      }
+    },
+    "SQL": {
+      "mcq": [
+        {"id": "sql1", "question": "Which clause filters rows before they are grouped?", "options": ["WHERE", "ORDER BY", "LIMIT"], "answer": 0},
+        {"id": "sql2", "question": "Which statement reads data from a table?", "options": ["INSERT", "SELECT", "UPDATE"], "answer": 1},
+        {"id": "sql3", "question": "Which function counts rows?", "options": ["SUM()", "TOTAL()", "COUNT()"], "answer": 2},
+        {"id": "sql4", "question": "What does a JOIN do?", "options": ["Deletes duplicate rows", "Combines rows from two tables using a related column", "Creates a new database"], "answer": 1}
+      ],
+      "creative": {
+        "id": "sql-c1",
+        "question": "A table students(id, name, department, cgpa) exists. Write one query that shows the number of students in each department, only for departments whose average cgpa is above 3.0, sorted from the largest group to the smallest.",
+        "rubric": "Full marks: SELECT department with COUNT(*) and AVG(cgpa); FROM students; GROUP BY department; HAVING AVG(cgpa) > 3.0 (HAVING, not WHERE); ORDER BY the count DESC. Deduct for WHERE instead of HAVING, a missing GROUP BY or a wrong sort order."
+      }
+    },
+    "Power BI": {
+      "mcq": [
+        {"id": "pbi1", "question": "Which language is used to write measures in Power BI?", "options": ["DAX", "HTML", "Java"], "answer": 0},
+        {"id": "pbi2", "question": "Which view is used to build charts and reports?", "options": ["Data view", "Report view", "Model view"], "answer": 1},
+        {"id": "pbi3", "question": "Which tool is used to clean and shape data before it is loaded?", "options": ["Power Automate", "Power Apps", "Power Query"], "answer": 2},
+        {"id": "pbi4", "question": "What does a slicer do?", "options": ["Lets viewers filter the visuals on the page", "Deletes rows from the data", "Exports the report to PDF"], "answer": 0}
+      ],
+      "creative": {
+        "id": "pbi-c1",
+        "question": "A Sales table has Amount and OrderDate columns. Write a DAX measure for total sales, and in two sentences say which chart you would use to show sales by month and why.",
+        "rubric": "Full marks: a valid DAX measure such as Total Sales = SUM(Sales[Amount]); a line or column chart for the monthly trend with a reason that fits (it shows change over time). Deduct for invalid DAX or an unsuitable chart such as a pie chart for many months."
+      }
+    },
+    "Database Management": {
+      "mcq": [
+        {"id": "db1", "question": "What is a primary key?", "options": ["A column that uniquely identifies each row", "A password for the database", "The first column of every table"], "answer": 0},
+        {"id": "db2", "question": "Which command removes a table and all its data completely?", "options": ["DELETE", "DROP TABLE", "REMOVE"], "answer": 1},
+        {"id": "db3", "question": "What is the purpose of a foreign key?", "options": ["To encrypt a column", "To speed up every query", "To link a row to a row in another table"], "answer": 2},
+        {"id": "db4", "question": "Which normal form requires every cell to hold a single value with no repeating groups?", "options": ["First normal form", "Second normal form", "Third normal form"], "answer": 0}
+      ],
+      "creative": {
+        "id": "db-c1",
+        "question": "Design a library database with a books table, a members table and a table that records which member borrowed which book. Write the CREATE TABLE statements with primary keys and foreign keys.",
+        "rubric": "Full marks: three tables (books, members, and a borrowings or similar link table); each table has a primary key; the link table has foreign keys to both books and members; valid CREATE TABLE syntax with sensible column types. Deduct for missing keys, a missing link table or syntax errors."
+      }
+    },
+    "Data Analysis": {
+      "mcq": [
+        {"id": "da1", "question": "What is a sensible first step when you receive a new dataset?", "options": ["Build the final chart", "Explore and clean the data", "Send it to the client"], "answer": 1},
+        {"id": "da2", "question": "Which measure is least affected by extreme outliers?", "options": ["Mean", "Sum", "Median"], "answer": 2},
+        {"id": "da3", "question": "What does a correlation of -0.9 suggest?", "options": ["A strong negative relationship", "No relationship", "A strong positive relationship"], "answer": 0},
+        {"id": "da4", "question": "Which chart best shows the relationship between two numeric variables?", "options": ["Pie chart", "Scatter plot", "Stacked bar chart"], "answer": 1}
+      ],
+      "creative": {
+        "id": "da-c1",
+        "question": "A shop's monthly sales dropped by 20% last month. List four checks or analyses you would do to find the cause, in order, with one sentence for each.",
+        "rubric": "Full marks: four sensible steps in a logical order, such as verifying the data is complete and correct, comparing with earlier months or the same month last year, breaking sales down by product, region or channel, and checking outside factors such as prices, stock or campaigns. Deduct for vague steps or fewer than four."
+      }
+    }
+  },
+  "Digital Marketer": {
+    "Content and copywriting": {
+      "mcq": [
+        {"id": "cw1", "question": "What does a call to action (CTA) do?", "options": ["Lists the history of the company", "Tells the reader the next step to take", "Shows the name of the author"], "answer": 1},
+        {"id": "cw2", "question": "Which headline style usually works best for a social media post?", "options": ["Short, clear and focused on a benefit", "A long paragraph that explains everything", "A string of technical terms"], "answer": 0},
+        {"id": "cw3", "question": "What should good copy be written around first?", "options": ["The longest possible word count", "The writer's favorite words", "The audience's needs and questions"], "answer": 2},
+        {"id": "cw4", "question": "What is a content calendar used for?", "options": ["Planning what to publish and when", "Counting website visitors", "Designing logos"], "answer": 0}
+      ],
+      "creative": {
+        "id": "cw-c1",
+        "question": "Write a Facebook post of about 40 to 60 words promoting a free two-hour Excel workshop for university students on Saturday. Include a headline, one benefit and a call to action.",
+        "rubric": "Full marks: a clear headline; at least one concrete benefit for students; a clear call to action such as register or reply; correct details (free, two hours, Saturday, Excel); roughly 40 to 60 words; a fitting tone. Deduct for missing parts, wrong details or a length far outside the range."
+      }
+    },
+    "Social media and paid ads": {
+      "mcq": [
+        {"id": "sm1", "question": "In paid ads, what does CTR stand for?", "options": ["Click-through rate", "Cost to reach", "Customer total revenue"], "answer": 0},
+        {"id": "sm2", "question": "What does CPC measure?", "options": ["The number of people who saw the ad", "The time a user spends on a page", "The cost you pay for each click on an ad"], "answer": 2},
+        {"id": "sm3", "question": "What is audience targeting?", "options": ["Choosing the colors of an ad", "Choosing who sees your ad based on traits like age, location and interests", "Choosing the file format of an ad"], "answer": 1},
+        {"id": "sm4", "question": "What is a good first step before running a paid campaign?", "options": ["Setting a clear goal and budget", "Spending the full budget immediately", "Copying a competitor's ad exactly"], "answer": 0}
+      ],
+      "creative": {
+        "id": "sm-c1",
+        "question": "You have a 5,000 BDT budget to promote a new student cafe on Facebook and Instagram for one week. Describe your goal, your target audience, how you would split the budget, and one metric you would track.",
+        "rubric": "Full marks: a clear measurable goal; a specific target audience such as nearby students; a sensible budget split with numbers that add up to about 5,000 BDT (for example across platforms or ad sets); one relevant metric such as reach, clicks, CTR or cost per result. Deduct for each missing part or a split that does not add up."
+      }
+    },
+    "SEO": {
+      "mcq": [
+        {"id": "seo1", "question": "What does SEO stand for?", "options": ["Search engine optimization", "Social engagement outreach", "Site estimate overview"], "answer": 0},
+        {"id": "seo2", "question": "What is a keyword in SEO?", "options": ["A password for a website", "A word or phrase people type into a search engine", "A type of image file"], "answer": 1},
+        {"id": "seo3", "question": "Which of these is an on-page SEO element?", "options": ["Buying ads", "Posting on social media", "Page title and headings"], "answer": 2},
+        {"id": "seo4", "question": "What is a backlink?", "options": ["A link on another website that points to your site", "A button that goes to the previous page", "A page that no longer loads"], "answer": 0}
+      ],
+      "creative": {
+        "id": "seo-c1",
+        "question": "A local bakery in Dhaka sells custom cakes through its website. List five on-page SEO improvements you would make to its homepage, with one short reason for each.",
+        "rubric": "Full marks: five distinct, relevant improvements such as a keyword-focused title tag, a meta description, a proper heading structure, descriptive image alt text, a fast mobile-friendly page, local keywords such as Dhaka, internal links or schema markup; each with a reasonable reason. Deduct for repeated or irrelevant items."
+      }
+    },
+    "Analytics": {
+      "mcq": [
+        {"id": "an1", "question": "What does bounce rate mean?", "options": ["The share of visitors who leave after viewing only one page", "The number of pages on a site", "The loading speed of a website"], "answer": 0},
+        {"id": "an2", "question": "What is a conversion in analytics?", "options": ["A page translated into another language", "A visitor completing a goal such as a purchase or a sign-up", "A visitor changing the screen size"], "answer": 1},
+        {"id": "an3", "question": "Which metric counts the individual people who visited a site?", "options": ["Pageviews", "Bounce rate", "Users"], "answer": 2},
+        {"id": "an4", "question": "What are UTM parameters used for?", "options": ["Tracking which campaign or source brought a visit", "Making pages load faster", "Blocking spam"], "answer": 0}
+      ],
+      "creative": {
+        "id": "an-c1",
+        "question": "A campaign got 10,000 clicks but only 20 sign-ups. Name three metrics you would check and explain what each might reveal about the problem.",
+        "rubric": "Full marks: three relevant metrics such as conversion rate, bounce rate, time on page, traffic source, device split or funnel drop-off; each with a sensible explanation of what it reveals (for example low-quality traffic or a confusing landing page). Deduct for irrelevant metrics or missing explanations."
+      }
+    },
+    "Marketing fundamentals": {
+      "mcq": [
+        {"id": "mf1", "question": "What are the 4 Ps of the marketing mix?", "options": ["Product, price, place, promotion", "People, plan, profit, process", "Post, publish, promote, pay"], "answer": 0},
+        {"id": "mf2", "question": "What is a target market?", "options": ["Every person in the country", "The group of people a business most wants to reach", "The staff of the business"], "answer": 1},
+        {"id": "mf3", "question": "What is a unique selling proposition (USP)?", "options": ["The cheapest price in the market", "The logo of a company", "What makes a product different and better for its customers"], "answer": 2},
+        {"id": "mf4", "question": "What does market segmentation do?", "options": ["Divides customers into groups with shared needs", "Cuts the marketing budget", "Removes competitors from the market"], "answer": 0}
+      ],
+      "creative": {
+        "id": "mf-c1",
+        "question": "Describe the 4 Ps for a new low-cost online tutoring service for school students in Bangladesh, with one or two sentences for each P.",
+        "rubric": "Full marks: all four Ps covered (product, price, place, promotion) with specific, sensible details that fit an online tutoring service for school students in Bangladesh. Deduct for each missing P or generic answers that do not fit the service."
+      }
+    }
+  }
+}
