@@ -90,5 +90,17 @@
       {"skill": "Data Review", "ads_mentioning": 1},
       {"skill": "Information Summarization", "ads_mentioning": 1}
     ]
+  },
+  "Digital Marketer": {
+    "ads_analysed": 10,
+    "skills": [
+      {"skill": "Content and copywriting", "ads_mentioning": 9},
+      {"skill": "Social media and paid ads", "ads_mentioning": 9},
+      {"skill": "SEO", "ads_mentioning": 4},
+      {"skill": "Analytics", "ads_mentioning": 4},
+      {"skill": "Marketing fundamentals", "ads_mentioning": 4},
+      {"skill": "Design", "ads_mentioning": 2},
+      {"skill": "Email marketing", "ads_mentioning": 1}
+    ]
   }
 }
