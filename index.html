@@ -421,14 +421,14 @@
           <h2 class="text-xl font-bold text-slate-900" data-i18n="s2.title">Quick skill check</h2>
           <p class="text-sm text-slate-500" data-i18n="s2.sub"></p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 self-start">
+        <div class="hidden flex-wrap items-center gap-2 self-start">
           <span id="questionCounter" class="text-xs px-3 py-1 rounded-full bg-slate-100 text-slate-600 font-medium"></span>
           <span id="timerPill" class="mono text-xs px-3 py-1 rounded-full border bg-brand-50 text-brand-700 border-brand-200"><span data-i18n="t.label"></span> <b id="timerText"></b></span>
           <button id="timerToggle" onclick="toggleTimer()" class="text-xs px-3 py-1 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-slate-100"></button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- <div class="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
           <h3 class="text-sm font-bold text-slate-900" data-i18n="s2.ratings">Self-Proficiency Ratings</h3>
 
@@ -477,10 +477,10 @@
       </div>
       <div class="rounded-2xl bg-white border border-brand-200 p-6 space-y-4">
       <div class="flex items-center justify-between gap-2">
-       <h3 class="text-base font-bold text-slate-900">Live skill quiz (from our backend)</h3>
-       <button onclick="loadExam()" class="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Load quiz</button>
+       <h3 class="text-base font-bold text-slate-900">Skill verification exam</h3>
+       <button onclick="loadExam()" class="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Start exam</button>
       </div>
-  <p id="liveQuizStatus" class="text-xs text-slate-500">Press Load quiz. The first request can take up to a minute if the server was asleep.</p>
+  <p id="liveQuizStatus" class="text-xs text-slate-500">Press Start exam. The first request can take up to a minute if the server was asleep.</p>
   <div id="liveQuizBox" class="space-y-4"></div>
   <div id="liveQuizResult" class="space-y-2"></div>
   </div>
