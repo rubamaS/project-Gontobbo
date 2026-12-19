@@ -38,7 +38,8 @@ public class GapController {
                     String name = String.valueOf(m.get("skill")).trim().toLowerCase();
                     int score = -1;
 
-if (m.get("quizScore") instanceof Number n) {
+Object scoreValue = m.get("quizScore") != null ? m.get("quizScore") : m.get("proficiencyPercent");
+if (scoreValue instanceof Number n) {
     score = n.intValue();
 
     if (score < -1 || score > 100) {
@@ -47,8 +48,7 @@ if (m.get("quizScore") instanceof Number n) {
             "Skill scores must be between 0 and 100, or -1 for no score"
         );
     }
-}
-                    student.put(name, score);
+}                    student.put(name, score);
                 }
             }
         }
