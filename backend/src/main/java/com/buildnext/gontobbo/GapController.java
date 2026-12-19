@@ -29,7 +29,8 @@ public class GapController {
         Map<String, Object> role = skillController.skills(id);
         List<Map<String, Object>> required = (List<Map<String, Object>>) role.get("skills");
 
-        // student's skills: lowercase name -> quiz score (-1 means no score given)
+        // student's skills: lowercase name -> quiz score (-1 means not tested yet)
+        // only a quiz/exam score counts; self-rating is no longer accepted
         Map<String, Integer> student = new HashMap<>();
         Object raw = body.get("skills");
         if (raw instanceof List<?> list) {
@@ -38,17 +39,16 @@ public class GapController {
                     String name = String.valueOf(m.get("skill")).trim().toLowerCase();
                     int score = -1;
 
-Object scoreValue = m.get("quizScore") != null ? m.get("quizScore") : m.get("proficiencyPercent");
-if (scoreValue instanceof Number n) {
-    score = n.intValue();
-
-    if (score < -1 || score > 100) {
-        throw new ResponseStatusException(
-            HttpStatus.BAD_REQUEST,
-            "Skill scores must be between 0 and 100, or -1 for no score"
-        );
-    }
-}                    student.put(name, score);
+                    if (m.get("quizScore") instanceof Number n) {
+                        score = n.intValue();
+                        if (score < -1 || score > 100) {
+                            throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Quiz scores must be between 0 and 100, or -1 for no score"
+                            );
+                        }
+                    }
+                    student.put(name, score);
                 }
             }
         }
