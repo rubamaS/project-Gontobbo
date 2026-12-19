@@ -481,7 +481,8 @@
        <h3 class="text-base font-bold text-slate-900">Skill verification exam</h3>
        <button onclick="loadExam()" class="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Start exam</button>
       </div>
-  <p id="liveQuizStatus" class="text-xs text-slate-500">Press Start exam. The first request can take up to a minute if the server was asleep.</p>
+    <span id="examTimerText" class="hidden mono text-xs px-3 py-1 rounded-full border bg-brand-50 text-brand-700 border-brand-200"></span>
+      <p id="liveQuizStatus" class="text-xs text-slate-500">Press Start exam. The first request can take up to a minute if the server was asleep.</p>
   <div id="liveQuizBox" class="space-y-4"></div>
   <div id="liveQuizResult" class="space-y-2"></div>
   </div>
@@ -2079,6 +2080,39 @@ async function submitLiveQuiz() {
     liveSubmitting = false;
   }
 }
+/* ---------- Exam timer ---------- */
+const EXAM_SECONDS_PER_SKILL = 300;   // 5 minutes per skill, change if you like
+let examTimerHandle = null;
+let examSecondsLeft = 0;
+
+function showExamTimer() {
+  const el = document.getElementById("examTimerText");
+  if (!el) return;
+  const m = String(Math.floor(examSecondsLeft / 60)).padStart(2, "0");
+  const s = String(examSecondsLeft % 60).padStart(2, "0");
+  el.textContent = "Time left: " + m + ":" + s;
+  el.className = "mono text-xs px-3 py-1 rounded-full border " +
+    (examSecondsLeft <= 60 ? "bg-rose-100 text-rose-700 border-rose-200"
+                           : "bg-brand-50 text-brand-700 border-brand-200");
+}
+function stopExamTimer() {
+  if (examTimerHandle) { clearInterval(examTimerHandle); examTimerHandle = null; }
+}
+function startExamTimer(totalSeconds) {
+  stopExamTimer();
+  examSecondsLeft = totalSeconds;
+  document.getElementById("examTimerText").classList.remove("hidden");
+  showExamTimer();
+  examTimerHandle = setInterval(() => {
+    examSecondsLeft--;
+    showExamTimer();
+    if (examSecondsLeft <= 0) {
+      stopExamTimer();
+      document.getElementById("liveQuizStatus").textContent = "Time is up. Submitting what you have…";
+      submitExam(true);
+    }
+  }, 1000);
+}
 /* ---------- NEW EXAM FLOW (uses /exam and /exam/submit) ---------- */
 let liveExam = null;
 const examPicks = {};
@@ -2125,6 +2159,8 @@ function examSkillsFromCv() {
   return out;
 }
 async function loadExam() {
+    stopExamTimer();
+  document.getElementById("examTimerText").classList.add("hidden");
   const status = document.getElementById("liveQuizStatus");
   const box = document.getElementById("liveQuizBox");
   status.textContent = "Loading exam… (the server can take up to a minute to wake up)";
@@ -2137,7 +2173,7 @@ async function loadExam() {
     liveExam = await apiGet("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/exam" + qs).catch(() => SAMPLE_EXAM);
     if (!liveExam || !liveExam.sections || !liveExam.sections.length) throw new Error("empty exam");
     status.textContent = liveExam.role + ": " + liveExam.sections.length +
-      " skills. Answer every multiple-choice question and write your answers.";
+    " skills. Answer the questions and write your answers. Unanswered questions count as wrong.";
     box.innerHTML = liveExam.sections.map(sec => `
       <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
         <div class="text-sm text-brand-700 font-bold">${esc(sec.skill)}</div>
@@ -2158,13 +2194,14 @@ async function loadExam() {
         </div>
       </div>`).join("") +
       '<button id="examSubmitBtn" onclick="submitExam()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Submit exam</button>';
-  } catch (e) {
+     startExamTimer(EXAM_SECONDS_PER_SKILL * liveExam.sections.length);
+    } catch (e) {
     console.warn("Exam failed:", e);
     status.textContent = "Could not load the exam. Please try again in a minute.";
   }
 }
 
-async function submitExam() {
+async function submitExam(force) {
   const status = document.getElementById("liveQuizStatus");
   if (!liveExam || examSubmitting) return;
 
@@ -2174,9 +2211,10 @@ async function submitExam() {
     totalMcq++;
     if (examPicks[q.id] !== undefined) mcqAnswers.push({ id: q.id, choice: examPicks[q.id] });
   }));
-  if (mcqAnswers.length < totalMcq) {
-    status.textContent = "Please answer all " + totalMcq + " multiple-choice questions first.";
-    return;
+    if (!force && mcqAnswers.length < totalMcq) {
+    const ok = confirm("You left " + (totalMcq - mcqAnswers.length) +
+      " question(s) unanswered. They will count as wrong. Submit anyway?");
+    if (!ok) return;
   }
 
   const creativeAnswers = [...document.querySelectorAll("[data-creative-id]")]
@@ -2184,6 +2222,7 @@ async function submitExam() {
   const skills = liveExam.sections.map(s => s.skill);
 
   examSubmitting = true;
+  stopExamTimer();
   const btn = document.getElementById("examSubmitBtn");
   if (btn) { btn.disabled = true; btn.textContent = "Grading…"; }
   status.textContent = "AI is grading your written answers. This can take 10 to 60 seconds, please wait…";
