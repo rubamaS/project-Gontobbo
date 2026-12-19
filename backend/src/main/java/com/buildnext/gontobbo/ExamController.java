@@ -46,6 +46,18 @@ public class ExamController {
         try (InputStream in = new ClassPathResource("data/exam.json").getInputStream()) {
             this.data = JsonMapper.builder().build().readValue(in, Map.class);
         }
+        // extra questions: add new skills to existing roles, or add whole new roles
+        try (InputStream in2 = new ClassPathResource("data/exam-extra.json").getInputStream()) {
+            Map<String, Object> extra = JsonMapper.builder().build().readValue(in2, Map.class);
+            for (Map.Entry<String, Object> e : extra.entrySet()) {
+                Object existing = this.data.get(e.getKey());
+                if (existing instanceof Map && e.getValue() instanceof Map) {
+                    ((Map<String, Object>) existing).putAll((Map<String, Object>) e.getValue());
+                } else {
+                    this.data.put(e.getKey(), e.getValue());
+                }
+            }
+        }
     }
 
     @SuppressWarnings("unchecked")
