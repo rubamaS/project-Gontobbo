@@ -17,7 +17,8 @@ import tools.jackson.databind.json.JsonMapper;
 @RestController
 public class SkillController {
 
-    private static final int TOP_N = 10;
+    // how many skills to keep per role (change this number if you want more or fewer)
+    private static final int TOP_N = 5;
 
     private static final Map<Integer, String> ROLE_NAMES = Map.of(
         1, "Junior Web Developer",
@@ -64,7 +65,7 @@ public class SkillController {
             merged.merge(keep, count, Math::max);
         }
 
-        // most mentioned first (ties keep the order of the data file), then top 10 only
+        // most mentioned first (ties keep the order of the data file), then top N only
         List<Map.Entry<String, Integer>> sorted = new ArrayList<>(merged.entrySet());
         sorted.sort((a, b) -> b.getValue() - a.getValue());
         if (sorted.size() > TOP_N) {
