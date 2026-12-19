@@ -30,7 +30,9 @@ public class SkillController {
         "css3", "CSS",
         "html5", "HTML",
         "react.js", "React",
-        "apis", "REST APIs"
+        "apis", "REST APIs",
+        "advanced excel", "Excel",
+        "databases", "Database Management"
     );
 
     private final Map<String, Object> data;
