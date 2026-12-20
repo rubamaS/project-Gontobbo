@@ -1566,6 +1566,7 @@ function syncSliders() {
 async function handleCv(input) {
   const file = input.files && input.files[0]; if (!file) return;
   $("cvFileName").textContent = file.name;
+  uploadCvToBackend(file);
   const token = ++cvToken;
   cvFile = file.name; cvState = "reading"; cvFound = []; renderCv();
   try {
@@ -2158,6 +2159,87 @@ function examSkillsFromCv() {
     (EXAM_SKILL_MAP[id] || []).forEach(s => { if (!out.includes(s)) out.push(s); }));
   return out;
 }
+/* ---------- Backend: save the CV, get the student id, compare, submit ---------- */
+let backendStudentId = null, backendCvId = null, cvUploadPromise = null, cvUploadSeq = 0, examCompare = null;
+
+function backendReady() { return cvState === "done" && !!backendCvId && !!backendStudentId; }
+
+function setCvNote(text) {
+  let el = document.getElementById("cvBackendNote");
+  if (!el) {
+    const anchor = document.getElementById("cvStatus");
+    if (!anchor) return;
+    el = document.createElement("p");
+    el.id = "cvBackendNote";
+    el.className = "text-xs text-slate-500 mt-1";
+    anchor.insertAdjacentElement("afterend", el);
+  }
+  el.textContent = text;
+}
+
+// Sends the PDF to the server. The page keeps working if this fails.
+function uploadCvToBackend(file) {
+  const seq = ++cvUploadSeq;
+  backendStudentId = null; backendCvId = null;
+  const full = (($("studentName") && $("studentName").value) || "Student").split(" — ")[0].trim() || "Student";
+  const slug = full.toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "") || "student";
+  const fd = new FormData();
+  fd.append("name", full);
+  fd.append("email", slug + "@demo.gontobbo.app");
+  fd.append("file", file);
+  setCvNote("Saving your CV on the server…");
+  cvUploadPromise = fetch(API_BASE + "/api/cv/upload", { method: "POST", body: fd })
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(d => {
+      if (seq !== cvUploadSeq) return;
+      backendStudentId = d.studentId; backendCvId = d.cvId;
+      setCvNote("CV saved on the server ✓");
+    })
+    .catch(e => {
+      if (seq !== cvUploadSeq) return;
+      console.warn("CV upload failed:", e);
+      setCvNote("Could not save the CV on the server. The page still works without it.");
+    });
+  return cvUploadPromise;
+}
+
+// Asks the server which top skills the CV has and which are lacking. Returns null if it cannot.
+async function backendCompare() {
+  if (cvUploadPromise) { try { await cvUploadPromise; } catch (e) {} }
+  if (!backendReady()) return null;
+  try {
+    const d = await apiGet("/api/compare?cvId=" + backendCvId + "&roleId=" + ROLE_ID_BY_KEY[roleKey]);
+    const found = (d.matched || []).map(s => s.skill);
+    const lacking = (d.lacking || []).map(s => s.skill);
+    return { all: found.concat(lacking), found, lacking };
+  } catch (e) {
+    console.warn("Compare failed:", e);
+    return null;
+  }
+}
+
+// Sends the exam. If a student id is known the server saves the results.
+async function submitExamToServer(skills, mcqAnswers, creativeAnswers) {
+  const path = "/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/exam/submit";
+  if (backendReady()) {
+    try {
+      return await apiPost(path, { skills, mcqAnswers, creativeAnswers, studentId: backendStudentId });
+    } catch (e) {
+      if (String(e.message) !== "HTTP 404") throw e;      // only retry when the student was not found
+      console.warn("Student not found on the server, submitting without it");
+    }
+  }
+  return apiPost(path, { skills, mcqAnswers, creativeAnswers });
+}
+
+// The skills sent to the server for gap and roadmap: tested skills with their score,
+// plus skills the CV already shows (no score, so they count as Partial and not Missing)
+function skillsForServer() {
+  const tested = liveQuizResult.scores.map(s => ({ skill: s.skill, quizScore: s.finalScore ?? s.quizScore }));
+  const claimed = (examCompare ? examCompare.found : []).filter(n => !tested.some(t => t.skill === n)).map(n => ({ skill: n }));
+  return tested.concat(claimed);
+}
+
 /* ---------- Compare the CV with the role's top skills (done in the browser) ---------- */
 let cvText = "";
 const SKILL_ALIASES = {
@@ -2210,7 +2292,8 @@ async function loadExam() {
   Object.keys(examPicks).forEach(k => delete examPicks[k]);
   try {
         await loadLiveSkills(roleKey);
-    const cmp = compareCvWithRole();
+    const cmp = (await backendCompare()) || compareCvWithRole();
+    examCompare = cmp;
     const picked = cmp ? (cmp.lacking.length ? cmp.lacking : cmp.all) : [];
     const examUrl = "/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/exam";
     liveExam = await apiGet(examUrl + (picked.length ? "?skills=" + encodeURIComponent(picked.join(",")) : "")).catch(() => null);
@@ -2275,8 +2358,7 @@ async function submitExam(force) {
   try {
     const r = liveExam.sample
       ? sampleExamResult(mcqAnswers, creativeAnswers)
-      : await apiPost("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/exam/submit",
-                      { skills, mcqAnswers, creativeAnswers });
+      : await submitExamToServer(skills, mcqAnswers, creativeAnswers);
 
     liveQuizResult = { scores: r.results.map(x => ({
       skill: x.skill, quizScore: x.proficiencyPercent, finalScore: x.proficiencyPercent })) };
@@ -2285,7 +2367,7 @@ async function submitExam(force) {
     const aiFailed = r.results.some(x => String(x.feedback).startsWith("AI grading is unavailable"));
     status.textContent = aiFailed
       ? "Some written answers could not be graded by the AI, so those scores are too low. Please submit again."
-      : "Done. Your roadmap is ready in Step 4.";
+      : "Done. Your roadmap is ready in Step 4." + (r.saved ? " Results saved to your profile ✓" : "");
 
     document.getElementById("liveQuizResult").innerHTML =
       '<div class="text-sm font-bold text-slate-900">Overall: ' + esc(r.overallPercent) + '%</div>' +
@@ -2325,7 +2407,7 @@ async function loadRealGap() {
     return;
   }
   cards.innerHTML = '<p class="text-xs text-slate-500">Calculating your skill gap…</p>';
-  const body = { skills: liveQuizResult.scores.map(s => ({ skill: s.skill, quizScore: s.finalScore ?? s.quizScore })) };
+  const body = { skills: skillsForServer() };
   try {
     realGap = await apiPost("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/gap", body);
   } catch (e) {
@@ -2420,24 +2502,251 @@ function contactCandidate(id, fee) {
   }
 }
 
+/* ---------- Daily routine: AI plan from the backend, with a basic plan as backup ---------- */
+const ROUTINE_KEY = "gontobbo-routine";
+let routineHours = 2;
+let routineDone = {};
+let aiRoutine = null;            // { skills, days:[{ day, tasks:[{ task, minutes }] }] }
+let aiRoutineState = "idle";     // idle | loading | error
+try { routineDone = JSON.parse(localStorage.getItem(ROUTINE_KEY) || "{}") || {}; } catch (e) { routineDone = {}; }
+
+// Turns the roadmap into a simple list of weeks. Works with the live roadmap or the sample one.
+function routineWeeks() {
+  const d = liveRoadmapData;
+  if (d && d.weeks && d.weeks.length) {
+    return d.weeks.slice(0, 5).map(w => ({
+      week: w.week,
+      skills: (w.skills || []).map(s => {
+        const link = (s.resources || []).map(r => typeof r === "string" ? r : (r.url || "")).find(u => /^https?:\/\//.test(u));
+        return { name: s.skill, link: link || "", res: "" };
+      })
+    }));
+  }
+  return roadmapItems().slice(0, 5).map((r, i) => ({
+    week: i + 1,
+    skills: [{ name: L(r.title), link: "", res: r.resource || "" }]
+  }));
+}
+function routineSkillNames() {
+  const out = [];
+  routineWeeks().forEach(w => w.skills.forEach(s => { if (s.name && !out.includes(s.name)) out.push(s.name); }));
+  return out.slice(0, 8);
+}
+
+// Basic plan (used when the AI plan is not available)
+function buildRoutine(week) {
+  const names = week.skills.map(s => s.name).join(" and ");
+  const tasks = [];
+  week.skills.forEach(s => {
+    tasks.push({ text: "Learn " + s.name + ": read or watch the resource and write short notes.", link: s.link, res: s.res });
+    tasks.push({ text: "Practise " + s.name + ": type the examples yourself and solve small exercises." });
+  });
+  tasks.push({ text: "Mini project: use " + names + " in one small project." });
+  tasks.push({ text: "Review: fix your mistakes and test yourself on " + names + "." });
+  return tasks;
+}
+
+// Asks the backend (Gemini) for a 7-day routine
+async function fetchAiRoutine() {
+  const skills = routineSkillNames();
+  if (!skills.length || aiRoutineState === "loading") return;
+  aiRoutineState = "loading"; renderRoutine();
+  try {
+    const d = await Promise.race([
+      apiPost("/api/ai/routine", { skills, hoursPerDay: routineHours, days: 7 }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 75000))
+    ]);
+    const days = (d && Array.isArray(d.days) ? d.days : []).map((x, i) => ({
+      day: Number(x && x.day) || i + 1,
+      tasks: (x && Array.isArray(x.tasks) ? x.tasks : [])
+        .map(t => ({ task: String((t && t.task) || ""), minutes: Number(t && t.minutes) || 0 }))
+        .filter(t => t.task)
+    })).filter(x => x.tasks.length);
+    if (!days.length) throw new Error("empty plan");
+    aiRoutine = { skills, days };
+    aiRoutineState = "idle";
+  } catch (e) {
+    console.warn("AI routine failed:", e);
+    aiRoutineState = "error";
+  }
+  renderRoutine();
+}
+
+function ensureRoutineBox() {
+  let box = document.getElementById("routineBox");
+  if (!box) {
+    const anchor = document.getElementById("roadmapList") || document.getElementById("liveRoadmap");
+    if (!anchor) return null;
+    box = document.createElement("div");
+    box.id = "routineBox";
+    box.className = "rounded-2xl bg-white border border-slate-200 p-6 space-y-4";
+    anchor.insertAdjacentElement("afterend", box);
+  }
+  return box;
+}
+
+function renderRoutine() {
+  const box = ensureRoutineBox();
+  if (!box) return;
+  if (roadmapLocked) {
+    box.innerHTML = '<p class="text-xs text-slate-500">🔒 Your daily routine unlocks together with your roadmap.</p>';
+    return;
+  }
+  const weeks = routineWeeks().filter(w => w.skills.length);
+  if (!weeks.length) {
+    box.innerHTML = '<p class="text-xs text-slate-500">Finish the exam to get your daily routine.</p>';
+    return;
+  }
+  const names = routineSkillNames();
+  if (aiRoutine && aiRoutine.skills.join("|") !== names.join("|")) aiRoutine = null;   // roadmap changed
+  let total = 0, done = 0;
+  let planHtml = "";
+
+  if (aiRoutine) {
+    planHtml = aiRoutine.days.map(d => {
+      const rows = d.tasks.map((t, i) => {
+        const id = "ai|" + roleKey + "|" + names.join("+") + "|" + d.day + "|" + (i + 1);
+        const on = !!routineDone[id];
+        total++; if (on) done++;
+        return `
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-rid="${esc(id)}" ${on ? "checked" : ""} onchange="toggleRoutineDay(this)" class="mt-0.5 w-4 h-4 accent-brand-500" />
+          <span class="text-sm ${on ? "line-through text-slate-400" : "text-slate-800"}">${esc(t.task)}${t.minutes ? ` <span class="text-slate-400">· ${esc(t.minutes)} min</span>` : ""}</span>
+        </label>`;
+      }).join("");
+      return `<div class="space-y-2"><div class="text-xs font-bold text-brand-700">Day ${esc(d.day)}</div>${rows}</div>`;
+    }).join("");
+  } else {
+    planHtml = weeks.map(w => {
+      const tasks = buildRoutine(w);
+      const sig = roleKey + "|" + w.skills.map(s => s.name).join("+");
+      const rows = tasks.map((t, i) => {
+        const id = sig + "|" + (i + 1);
+        const on = !!routineDone[id];
+        total++; if (on) done++;
+        const link = t.link ? ` <a href="${esc(t.link)}" target="_blank" rel="noopener" class="text-brand-700 underline">Open resource</a>` : "";
+        const res = t.res ? ` <span class="text-slate-400">(${esc(t.res)})</span>` : "";
+        return `
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" data-rid="${esc(id)}" ${on ? "checked" : ""} onchange="toggleRoutineDay(this)" class="mt-0.5 w-4 h-4 accent-brand-500" />
+          <span class="text-sm ${on ? "line-through text-slate-400" : "text-slate-800"}">
+            <b>Day ${i + 1}</b> · ${routineHours} h<br>${esc(t.text)}${link}${res}
+          </span>
+        </label>`;
+      }).join("");
+      return `
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-brand-700">Week ${esc(w.week)}: ${esc(w.skills.map(s => s.name).join(" + "))}</div>
+        ${rows}
+        <p class="text-xs text-slate-500 pl-1">Day ${tasks.length + 1}: rest, or catch up on anything you missed.</p>
+      </div>`;
+    }).join("");
+  }
+
+  const pct = total ? Math.round(done * 100 / total) : 0;
+  const aiBar = aiRoutineState === "loading"
+    ? '<div class="p-3 rounded-xl bg-brand-50 border border-brand-200 text-xs text-brand-700">AI is building your routine. This can take up to a minute, please wait…</div>'
+    : `<div class="flex flex-wrap items-center gap-2">
+         <button onclick="fetchAiRoutine()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs">${aiRoutine ? "Make a new AI routine" : "Generate my AI routine"}</button>
+         ${aiRoutineState === "error" ? '<span class="text-xs text-rose-700">The AI routine is not available right now. Try again, or use the basic plan below.</span>' : ""}
+       </div>`;
+  box.innerHTML = `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h3 class="text-base font-bold text-slate-900">Your daily routine</h3>
+        <p class="text-xs text-slate-500">${aiRoutine ? "Made by AI from your skill gaps. Tick each task when you finish it." : "Basic plan from your roadmap. Press the button for an AI routine."}</p>
+      </div>
+      <label class="text-xs text-slate-600 flex items-center gap-2">Study time per day
+        <select onchange="setRoutineHours(this.value)" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
+          ${[1, 2, 3].map(h => `<option value="${h}" ${h === routineHours ? "selected" : ""}>${h} hour${h > 1 ? "s" : ""}</option>`).join("")}
+        </select>
+      </label>
+    </div>
+    ${aiBar}
+    <div>
+      <div class="flex justify-between text-xs text-slate-600 mb-1"><span>Routine completion</span><b class="text-brand-700">${pct}%</b></div>
+      <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden border border-slate-200"><div class="h-full bg-brand-600 transition-all duration-500" style="width:${pct}%"></div></div>
+    </div>
+    ${planHtml}
+    <button onclick="resetRoutine()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Reset progress</button>`;
+}
+function saveRoutine() { try { localStorage.setItem(ROUTINE_KEY, JSON.stringify(routineDone)); } catch (e) {} }
+function toggleRoutineDay(el) { routineDone[el.dataset.rid] = el.checked; saveRoutine(); renderRoutine(); }
+function setRoutineHours(v) { routineHours = Number(v) || 2; aiRoutine = null; aiRoutineState = "idle"; renderRoutine(); }
+function resetRoutine() { routineDone = {}; saveRoutine(); renderRoutine(); }
+
 const _goToStepBeforeCompany = goToStep;
 goToStep = function (step) {
   _goToStepBeforeCompany(step);
   if (step === 5) renderCompany();
   if (step === 3) loadRealGap();
+  if (step === 4) renderRoutine();
 };
 let liveRoadmapData = null;
 
+let roadmapLocked = false;
+
 async function loadLiveRoadmap() {
   if (!liveQuizResult) return;
-  const body = { skills: liveQuizResult.scores.map(s => ({ skill: s.skill, quizScore: s.finalScore ?? s.quizScore })) };
+  const body = { skills: skillsForServer() };
+  if (backendReady()) body.studentId = backendStudentId;
+  roadmapLocked = false;
   try {
     liveRoadmapData = await apiPost("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/roadmap", body);
   } catch (e) {
     console.warn("Roadmap failed:", e);
     liveRoadmapData = null;
+    roadmapLocked = String(e.message) === "HTTP 402";   // the roadmap is locked until a course is bought
   }
   renderLiveRoadmap();
+  renderRoutine();
+}
+
+// Skills the student can buy a course for: the weak and lacking ones
+function skillsToBuy() {
+  const out = [];
+  if (liveQuizResult) liveQuizResult.scores.forEach(s => {
+    if ((s.finalScore ?? s.quizScore) < 70 && !out.includes(s.skill)) out.push(s.skill);
+  });
+  if (examCompare) examCompare.lacking.forEach(n => { if (!out.includes(n)) out.push(n); });
+  if (!out.length && liveQuizResult) liveQuizResult.scores.forEach(s => { if (!out.includes(s.skill)) out.push(s.skill); });
+  return out;
+}
+
+function lockedRoadmapHtml() {
+  const can = backendReady();
+  const skills = can ? skillsToBuy() : [];
+  return `
+  <div class="rounded-2xl bg-white border border-amber-200 p-6 space-y-3">
+    <div class="text-base font-bold text-slate-900">🔒 Buy a course to unlock your roadmap</div>
+    <p class="text-xs text-slate-600">${can
+      ? "Your roadmap opens after you buy a course. The payment is a demo and no real money moves."
+      : "Upload your CV in Step 1 first, so we know who you are. Then you can unlock your roadmap."}</p>
+    ${skills.length ? `<div class="flex flex-wrap gap-2">${skills.map(s => `<span class="px-2.5 py-1 rounded-full text-xs border bg-amber-50 text-amber-800 border-amber-200">${esc(s)}</span>`).join("")}</div>
+    <button id="buyCoursesBtn" onclick="buyCourses()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Buy courses (demo payment)</button>` : ""}
+    <p id="buyCoursesMsg" class="text-xs text-slate-500"></p>
+  </div>`;
+}
+
+async function buyCourses() {
+  const skills = skillsToBuy();
+  const msg = document.getElementById("buyCoursesMsg"), btn = document.getElementById("buyCoursesBtn");
+  if (!backendReady() || !skills.length) return;   // enroll skills must never be empty
+  if (!confirm("Demo payment: no real money moves.\nBuy courses for: " + skills.join(", ") + "?")) return;
+  if (btn) { btn.disabled = true; btn.textContent = "Processing demo payment…"; }
+  try {
+    // 1. Demo payment. It unlocks nothing, so a failure here must not block the enroll.
+    try { await apiPost("/api/pay", { item: "Course bundle", amount: 500, method: "card" }); }
+    catch (e) { console.warn("Demo pay failed, continuing:", e); }
+    // 2. Enroll. This is the call that unlocks the roadmap.
+    await apiPost("/api/students/" + backendStudentId + "/courses/enroll", { skills });
+    // 3. Reload the roadmap, now with studentId.
+    await loadLiveRoadmap();
+  } catch (e) {
+    console.warn("Enrol failed:", e);
+    if (msg) msg.textContent = "The demo payment did not work. Please try again.";
+    if (btn) { btn.disabled = false; btn.textContent = "Buy courses (demo payment)"; }
+  }
 }
 
 function renderLiveRoadmap() {
@@ -2446,6 +2755,11 @@ function renderLiveRoadmap() {
   const d = liveRoadmapData;
     const sampleBox = document.getElementById("roadmapList");
   if (sampleBox) sampleBox.classList.toggle("hidden", !!(d && d.weeks));
+  if (roadmapLocked) {
+    if (sampleBox) sampleBox.classList.add("hidden");
+    box.innerHTML = lockedRoadmapHtml();
+    return;
+  }
   if (!d || !d.weeks) {
     box.innerHTML = '<p class="text-xs text-slate-500">Take the live quiz in Step 2 to get a roadmap from our backend.</p>';
     return;
