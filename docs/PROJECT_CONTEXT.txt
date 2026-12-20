@@ -212,3 +212,19 @@ UPDATE 19 DEC 2026 (night), README and rulebook checklist:
 - Final push by 1:30 PM on Demo Day. Wake the backend (/api/health) before the slot.
 - TO DO: team agrees on ONE business story; backend live (Render 502); one full real exam test;
   record a backup video of a full run.
+
+UPDATE 20 DEC 2026 (night), BACKEND DONE AND TESTED ON RENDER:
+- POST /api/roles/{id}/exam/submit  add "studentId" to the body and the results are saved (response has "saved": true).
+- GET  /api/students/{id}/results   saved exam results of a student.
+- POST /api/students/{id}/courses/enroll    {"skills":["SEO","Analytics"]}  (call after the demo payment)
+- POST /api/students/{id}/courses/complete  {"skill":"SEO"}  -> returns completionPercent
+- GET  /api/students/{id}/progress          -> {total, completed, completionPercent, courses:[{skill, completed}]}
+- POST /api/jobs/match  {"cvId":1,"roleId":1,"skills":["HTML","Git"],"limit":5}  (cvId and/or skills)
+       -> {matches:[{jobTitle, company, location, matchPercent, matchedSkills, missingSkills, url}], advice}
+- POST /api/roles/{id}/final-exam/submit  same body as exam/submit, studentId required -> adds "passed" (70% or more)
+- GET  /api/students/{id}/final-result    -> {taken, passed, overallPercent}
+- GET  /api/companies/candidates?roleId=1&skill=SQL  -> only students who passed (no email shown)
+- POST /api/companies/contact  {"studentId":3,"monthlySalary":40000,"feePercent":30,"company":"ABC Ltd"}  (fee 25-50%, DEMO, shows email)
+- POST /api/companies/hire     {"studentId":3,"monthlySalary":40000,"company":"ABC Ltd"}  (fee = one month's salary, DEMO)
+- POST /api/demo/seed  adds 4 sample students who passed (demo only, safe to call twice).
+- Other existing: POST /api/pay (demo payment), POST /api/ai/routine (AI daily routine), POST /api/cv/upload (name, email, file -> studentId, cvId), GET /api/compare?cvId=&roleId=.
