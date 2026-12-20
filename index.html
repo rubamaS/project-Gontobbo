@@ -2223,13 +2223,13 @@ async function submitExamToServer(skills, mcqAnswers, creativeAnswers) {
   const path = "/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/exam/submit";
   if (backendReady()) {
     try {
-      return await apiPost(path, { skills, mcqAnswers, creativeAnswers, studentId: backendStudentId });
+      return await apiPost(path, { mcqAnswers, creativeAnswers, studentId: backendStudentId });
     } catch (e) {
       if (String(e.message) !== "HTTP 404") throw e;      // only retry when the student was not found
       console.warn("Student not found on the server, submitting without it");
     }
   }
-  return apiPost(path, { skills, mcqAnswers, creativeAnswers });
+  return apiPost(path, { mcqAnswers, creativeAnswers });
 }
 
 // The skills sent to the server for gap and roadmap: tested skills with their score,
@@ -2278,7 +2278,7 @@ function compareHtml(c) {
   return `<div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
     <div class="text-sm font-bold text-slate-900">Your CV compared with the top ${c.all.length} skills</div>
     <div class="flex flex-wrap gap-2">${c.found.map(n => chip(n, true)).join("")}${c.lacking.map(n => chip(n, false)).join("")}</div>
-    <p class="text-xs text-slate-500">${c.lacking.length ? "The exam tests the skills that are missing from your CV." : "Your CV shows all of them, so the exam verifies each one."}</p>
+    <p class="text-xs text-slate-500">${c.lacking.length ? "The exam tests all of these skills. Skills already on your CV are marked ✓." : "Your CV shows all of them, so the exam verifies each one."}</p>
   </div>`;
 }
 async function loadExam() {
@@ -2294,11 +2294,9 @@ async function loadExam() {
         await loadLiveSkills(roleKey);
     const cmp = (await backendCompare()) || compareCvWithRole();
     examCompare = cmp;
-    const picked = cmp ? (cmp.lacking.length ? cmp.lacking : cmp.all) : [];
+    // The server returns all 5 skills of the role. The CV compare only marks what the CV already shows.
     const examUrl = "/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/exam";
-    liveExam = await apiGet(examUrl + (picked.length ? "?skills=" + encodeURIComponent(picked.join(",")) : "")).catch(() => null);
-    if (!liveExam || !liveExam.sections || !liveExam.sections.length)
-      liveExam = await apiGet(examUrl).catch(() => SAMPLE_EXAM);
+    liveExam = await apiGet(examUrl).catch(() => SAMPLE_EXAM);
     if (!liveExam || !liveExam.sections || !liveExam.sections.length) throw new Error("empty exam");
     status.textContent = liveExam.role + ": " + liveExam.sections.length +
     " skills. Answer the questions and write your answers. Unanswered questions count as wrong.";
@@ -2738,7 +2736,7 @@ async function buyCourses() {
     // 1. Demo payment. It unlocks nothing, so a failure here must not block the enroll.
     try { await apiPost("/api/pay", { item: "Course bundle", amount: 500, method: "card" }); }
     catch (e) { console.warn("Demo pay failed, continuing:", e); }
-    // 2. Enroll. This is the call that unlocks the roadmap.
+    // 2. Enroll. This is the call that unlocks the roadmap
     await apiPost("/api/students/" + backendStudentId + "/courses/enroll", { skills });
     // 3. Reload the roadmap, now with studentId.
     await loadLiveRoadmap();
