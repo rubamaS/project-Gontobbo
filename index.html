@@ -582,7 +582,6 @@
       </div>
       <div id="companyBox" class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4"></div>
 
-      <div id="companyBox" class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3"></div>
       <div class="flex items-center justify-between pt-4 border-t border-slate-200">
         <button onclick="goToStep(4)" class="text-xs px-4 py-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200" data-i18n="s5.back">← Back to Roadmap</button>
         <button onclick="goToStep(0)" class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm transition cursor-pointer" data-i18n="s5.restart">Restart Demo</button>
@@ -2304,8 +2303,8 @@ function renderRealGap() {
   document.getElementById("sideBar").style.width = g.readinessPercent + "%";
 
   document.getElementById("gapCardsContainer").innerHTML =
-    '<p class="text-xs text-slate-500">Showing the 10 skills most requested in real job ads.</p>' +
-    g.results.slice(0, 10).map(r => {
+        '<p class="text-xs text-slate-500">Showing the top ' + g.results.length + ' skills most requested in real job ads.</p>' +
+    g.results.map(r => {
       const key = String(r.status).toLowerCase();
       const st = STYLE[key] || STYLE.partial;
       const width = key === "strong" ? 88 : key === "partial" ? 55 : 10;
