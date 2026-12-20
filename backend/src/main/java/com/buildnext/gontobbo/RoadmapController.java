@@ -7,10 +7,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
 
 @RestController
@@ -19,19 +21,32 @@ public class RoadmapController {
     private static final int SKILLS_PER_WEEK = 2;
 
     private final GapController gapController;
+    private final CourseProgressRepository courses;
     private final Map<String, Object> resources;
 
     @SuppressWarnings("unchecked")
-    public RoadmapController(GapController gapController) throws IOException {
+    public RoadmapController(GapController gapController, CourseProgressRepository courses) throws IOException {
         this.gapController = gapController;
+        this.courses = courses;
         try (InputStream in = new ClassPathResource("data/resources.json").getInputStream()) {
             this.resources = JsonMapper.builder().build().readValue(in, Map.class);
         }
     }
 
+    // The roadmap is only given after the student has bought at least one course.
+    // Send the same body as /gap plus "studentId".
     @SuppressWarnings("unchecked")
     @PostMapping("/api/roles/{id}/roadmap")
     public Map<String, Object> roadmap(@PathVariable int id, @RequestBody Map<String, Object> body) {
+        if (!(body.get("studentId") instanceof Number sn)) {
+            throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED,
+                "Upload your CV and buy a course to unlock your roadmap");
+        }
+        if (courses.findByStudentIdOrderByIdAsc(sn.longValue()).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED,
+                "Buy a course to unlock your roadmap");
+        }
+
         Map<String, Object> gap = gapController.gap(id, body);
         List<Map<String, Object>> results = (List<Map<String, Object>>) gap.get("results");
 
