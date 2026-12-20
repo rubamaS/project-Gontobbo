@@ -8,5 +8,14 @@
   "MySQL": ["https://dev.mysql.com/doc/refman/8.0/en/tutorial.html"],
   "PHP": ["https://www.php.net/manual/en/getting-started.php"],
   "Node.js": ["https://nodejs.org/en/learn/getting-started/introduction-to-nodejs"],
-  "Python": ["https://docs.python.org/3/tutorial/"]
+  "Python": ["https://docs.python.org/3/tutorial/"],
+  "Excel": ["https://support.microsoft.com/en-us/excel", "https://www.w3schools.com/excel/"],
+  "Power BI": ["https://learn.microsoft.com/en-us/power-bi/fundamentals/desktop-getting-started", "https://learn.microsoft.com/en-us/training/powerplatform/power-bi"],
+  "Database Management": ["https://www.w3schools.com/sql/sql_primarykey.asp", "https://sqlbolt.com/"],
+  "Data Analysis": ["https://www.kaggle.com/learn/data-cleaning", "https://www.kaggle.com/learn/pandas"],
+  "Content and copywriting": ["https://academy.hubspot.com/courses/content-marketing", "https://learndigital.withgoogle.com/digitalgarage/course/digital-marketing"],
+  "Social media and paid ads": ["https://academy.hubspot.com/courses/social-media", "https://www.facebook.com/business/learn"],
+  "SEO": ["https://developers.google.com/search/docs/fundamentals/seo-starter-guide", "https://moz.com/beginners-guide-to-seo"],
+  "Analytics": ["https://skillshop.withgoogle.com/", "https://support.google.com/analytics/answer/12159447"],
+  "Marketing fundamentals": ["https://learndigital.withgoogle.com/digitalgarage/course/digital-marketing", "https://academy.hubspot.com/courses/inbound-marketing"]
 }
