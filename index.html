@@ -2738,7 +2738,7 @@ async function buyCourses() {
     // 1. Demo payment. It unlocks nothing, so a failure here must not block the enroll.
     try { await apiPost("/api/pay", { item: "Course bundle", amount: 500, method: "card" }); }
     catch (e) { console.warn("Demo pay failed, continuing:", e); }
-    // 2. Enroll. This is the call that unlocks the roadmap.
+    // 2. Enroll. This is the call that unlocks the roadmap
     await apiPost("/api/students/" + backendStudentId + "/courses/enroll", { skills });
     // 3. Reload the roadmap, now with studentId.
     await loadLiveRoadmap();
