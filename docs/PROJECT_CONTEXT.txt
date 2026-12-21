@@ -197,7 +197,7 @@ NEXT (frontend):
 3. Commit and push the company view and CV reading (own GitHub account).
 
 UPDATE 19 DEC 2026 (night), README and rulebook checklist:
-- real exam tested end to end on the public site (MCQ, AI grading, gap, roadmap). All OK.
+- 22real exam tested end to end on the public site (MCQ, AI grading, gap, roadmap). All OK.
 - README.md rewritten: real vs sample table, how the AI grading works, backend endpoints,
   how to run locally, full tools list (added Gemini API, pdf.js, Render, GitHub Pages, Docker).
   If any AI tool helped write exam questions or data, add it to the README tools list (rule 7.2).
