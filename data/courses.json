@@ -1,0 +1,80 @@
+{
+  "Git": {
+    "title": "Git for Beginners",
+    "level": "Beginner",
+    "hours": 4,
+    "lessons": [
+      {
+        "id": "git-1", "title": "What Git is and your first commit", "minutes": 40,
+        "summary": "Understand repositories, commits and why teams use version control.",
+        "points": ["git init, git status, git add, git commit -m", "Write short, clear commit messages", "Check history with git log --oneline"],
+        "resource": { "title": "Pro Git book, chapter 1-2", "url": "https://git-scm.com/book/en/v2" }
+      },
+      {
+        "id": "git-2", "title": "Branches and merging", "minutes": 50,
+        "summary": "Work on a feature without breaking the main code.",
+        "points": ["git switch -c feature/name", "git merge and fixing a simple conflict", "Delete merged branches"],
+        "resource": { "title": "Pro Git book, branching", "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell" }
+      },
+      {
+        "id": "git-3", "title": "GitHub and undoing mistakes", "minutes": 50,
+        "summary": "Share your work and recover from errors.",
+        "points": ["git remote, git push, git pull", "Undo the last commit: git reset vs git revert", "Open a pull request"],
+        "resource": { "title": "GitHub Docs: Get started", "url": "https://docs.github.com/en/get-started" }
+      }
+    ],
+    "project": "Create a GitHub repo for a small website, make 5 commits on a feature branch, merge it, and share the link."
+  },
+  "SEO": {
+    "title": "SEO Fundamentals",
+    "level": "Beginner",
+    "hours": 4,
+    "lessons": [
+      {
+        "id": "seo-1", "title": "How search engines work", "minutes": 35,
+        "summary": "Crawling, indexing and ranking in plain language.",
+        "points": ["What search intent means", "Why titles and headings matter", "Difference between organic and paid results"],
+        "resource": { "title": "Google SEO Starter Guide", "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide" }
+      },
+      {
+        "id": "seo-2", "title": "Keyword research", "minutes": 50,
+        "summary": "Find phrases real people search for.",
+        "points": ["Short vs long-tail keywords", "Group keywords by intent", "Pick 5 target keywords for one page"],
+        "resource": { "title": "Google Trends", "url": "https://trends.google.com" }
+      },
+      {
+        "id": "seo-3", "title": "On-page SEO", "minutes": 50,
+        "summary": "Optimise one page properly.",
+        "points": ["Title tag 30-60 characters", "Meta description 120-160 characters", "Headings, image alt text, internal links"],
+        "resource": { "title": "Google: Title links", "url": "https://developers.google.com/search/docs/appearance/title-link" }
+      }
+    ],
+    "project": "Pick a local business, choose 5 keywords, and write the title tag, meta description and H1 for its homepage."
+  },
+  "Power BI": {
+    "title": "Power BI Basics",
+    "level": "Beginner",
+    "hours": 5,
+    "lessons": [
+      {
+        "id": "pbi-1", "title": "Connect and clean data", "minutes": 60,
+        "summary": "Load an Excel or CSV file and fix it in Power Query.",
+        "points": ["Get Data from Excel/CSV", "Remove blanks and duplicates", "Fix data types"],
+        "resource": { "title": "Microsoft Learn: Power BI", "url": "https://learn.microsoft.com/en-us/power-bi/" }
+      },
+      {
+        "id": "pbi-2", "title": "Build visuals", "minutes": 60,
+        "summary": "Turn tables into clear charts.",
+        "points": ["Bar, line and card visuals", "Slicers for filtering", "Keep one message per chart"],
+        "resource": { "title": "Microsoft Learn: Create reports", "url": "https://learn.microsoft.com/en-us/power-bi/create-reports/" }
+      },
+      {
+        "id": "pbi-3", "title": "Intro to DAX", "minutes": 60,
+        "summary": "Write your first measures.",
+        "points": ["SUM, AVERAGE, COUNTROWS", "Measure vs calculated column", "Total sales by month"],
+        "resource": { "title": "Microsoft Learn: DAX overview", "url": "https://learn.microsoft.com/en-us/dax/dax-overview" }
+      }
+    ],
+    "project": "Build a one-page sales dashboard with 3 visuals and 1 slicer from a CSV file."
+  }
+}
