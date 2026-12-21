@@ -88,7 +88,7 @@ async function gxBuy(i) {
     const res = await fetch(API_BASE + "/api/students/" + backendStudentId + "/courses/enroll", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify([skill])
+      body: JSON.stringify({ skills: [skill] })
     });
     if (!res.ok) throw new Error("HTTP " + res.status + " " + (await res.text()).slice(0, 150));
     gxMine().add(skill.toLowerCase());
