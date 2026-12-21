@@ -484,7 +484,7 @@
     <span id="examTimerText" class="hidden mono text-xs px-3 py-1 rounded-full border bg-brand-50 text-brand-700 border-brand-200"></span>
       <p id="liveQuizStatus" class="text-xs text-slate-500">Press Start exam. The first request can take up to a minute if the server was asleep.</p>
   <div id="liveQuizBox" class="space-y-4"></div>
-  <div id="liveQuizResult" class="space-y-2"></div>
+  <div id="li2veQuizResult" class="space-y-2"></div>
   </div>
     </section>
 
@@ -2384,6 +2384,7 @@ async function submitExam(force) {
           <div class="text-xs text-slate-600">${esc(x.feedback)}</div>
         </div>`;
            }).join("") +
+      '<div id="examBuyBox"></div>' +
       '<button onclick="goToStep(3)" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">See my skill gap →</button>';
   } catch (e) {
     console.warn("Exam submit failed:", e);
@@ -2683,21 +2684,39 @@ goToStep = function (step) {
 let liveRoadmapData = null;
 
 let roadmapLocked = false;
+let roadmapStatus = "not requested yet";
 
 async function loadLiveRoadmap() {
   if (!liveQuizResult) return;
   const body = { skills: skillsForServer() };
   if (backendReady()) body.studentId = backendStudentId;
   roadmapLocked = false;
+  roadmapStatus = "requesting…";
   try {
     liveRoadmapData = await apiPost("/api/roles/" + ROLE_ID_BY_KEY[roleKey] + "/roadmap", body);
+    roadmapStatus = "HTTP 200 (open)";
   } catch (e) {
+    roadmapStatus = String(e.message);
     console.warn("Roadmap failed:", e);
     liveRoadmapData = null;
     roadmapLocked = String(e.message) === "HTTP 402";   // the roadmap is locked until a course is bought
   }
   renderLiveRoadmap();
+  renderExamBuy();
   renderRoutine();
+}
+
+// Shows the Buy box right under the exam result, so the student sees it straight after the test
+function renderExamBuy() {
+  const box = document.getElementById("examBuyBox");
+  if (!box) return;
+  const open = !!(liveRoadmapData && liveRoadmapData.weeks);
+  const info = '<p class="text-[11px] text-slate-400">Status: CV saved on server: ' + (backendReady() ? "yes" : "no (" + cvState + ")") +
+    " · student id: " + (backendStudentId || "none") + " · roadmap: " + esc(roadmapStatus) + "</p>";
+  if (open)
+    box.innerHTML = '<div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-bold text-emerald-700">✓ Roadmap unlocked. Open Step 4 to see it.</div>' + info;
+  else
+    box.innerHTML = lockedRoadmapHtml() + info;   // shown for 402 and for any other failure, so the student can still buy
 }
 
 // Skills the student can buy a course for: the weak and lacking ones
@@ -2721,29 +2740,31 @@ function lockedRoadmapHtml() {
       ? "Your roadmap opens after you buy a course. The payment is a demo and no real money moves."
       : "Upload your CV in Step 1 first, so we know who you are. Then you can unlock your roadmap."}</p>
     ${skills.length ? `<div class="flex flex-wrap gap-2">${skills.map(s => `<span class="px-2.5 py-1 rounded-full text-xs border bg-amber-50 text-amber-800 border-amber-200">${esc(s)}</span>`).join("")}</div>
-    <button id="buyCoursesBtn" onclick="buyCourses()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Buy courses (demo payment)</button>` : ""}
-    <p id="buyCoursesMsg" class="text-xs text-slate-500"></p>
+    <button onclick="buyCourses()" class="buyBtn px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Buy courses (demo payment)</button>` : ""}
+    <p class="buyMsg text-xs text-slate-500"></p>
   </div>`;
 }
 
 async function buyCourses() {
   const skills = skillsToBuy();
-  const msg = document.getElementById("buyCoursesMsg"), btn = document.getElementById("buyCoursesBtn");
+  const btns = [...document.querySelectorAll(".buyBtn")], msgs = [...document.querySelectorAll(".buyMsg")];
+  const setBtn = (dis, txt) => btns.forEach(b => { b.disabled = dis; b.textContent = txt; });
+  const setMsg = txt => msgs.forEach(m => { m.textContent = txt; });
   if (!backendReady() || !skills.length) return;   // enroll skills must never be empty
   if (!confirm("Demo payment: no real money moves.\nBuy courses for: " + skills.join(", ") + "?")) return;
-  if (btn) { btn.disabled = true; btn.textContent = "Processing demo payment…"; }
+  setBtn(true, "Processing demo payment…");
   try {
-    // 1. Demo payment. It unlocks nothing, so a failure here must not block the enroll.
-    try { await apiPost("/api/pay", { item: "Course bundle", amount: 500, method: "card" }); }
-    catch (e) { console.warn("Demo pay failed, continuing:", e); }
-    // 2. Enroll. This is the call that unlocks the roadmap
+    // 1. Demo payment. Wait for "paid" before enrolling (the backend does not link the two calls).
+    const pay = await apiPost("/api/pay", { item: skills.join(", ") + " courses", amount: 500 * skills.length, method: "card" });
+    if (!pay || pay.status !== "paid") throw new Error("Payment not paid");
+    // 2. Enroll, only after the payment succeeded. This is the call that unlocks the roadmap
     await apiPost("/api/students/" + backendStudentId + "/courses/enroll", { skills });
     // 3. Reload the roadmap, now with studentId.
     await loadLiveRoadmap();
   } catch (e) {
     console.warn("Enrol failed:", e);
-    if (msg) msg.textContent = "The demo payment did not work. Please try again.";
-    if (btn) { btn.disabled = false; btn.textContent = "Buy courses (demo payment)"; }
+    setMsg("The demo payment did not work. Please try again.");
+    setBtn(false, "Buy courses (demo payment)");
   }
 }
 
@@ -2810,6 +2831,130 @@ function closeIntro() { $("intro").classList.add("hide"); const lp = $("screen-0
     renderExperienceFilters();
     renderLiveRoadmap();
   </script>
-</body>
-</html> 
+<!-- ===== LOGIN + ACCOUNTS (demo, saved in this browser) ===== -->
+<div id="glScreen" style="position:fixed;inset:0;z-index:90;background:#ece9fa"
+     class="flex items-center justify-center p-4 overflow-y-auto">
+  <form id="glForm" class="w-full max-w-sm rounded-3xl bg-white border border-brand-200 p-7 space-y-4">
+    <h2 id="glTitle" class="text-2xl font-bold text-center text-slate-900">Log in to Gontobbo</h2>
+    <input id="glName" placeholder="Full name" class="hidden w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+    <input id="glId" required placeholder="Student ID" autocomplete="username"
+           class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+    <input id="glPass" type="password" required minlength="4" placeholder="Password (4+ characters)"
+           class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+    <p id="glMsg" role="alert" class="text-sm text-rose-700"></p>
+    <button id="glGo" type="submit" class="w-full rounded-xl bg-brand-600 text-white font-bold py-3">Log in</button>
+    <button id="glSwitch" type="button" class="w-full text-sm underline text-brand-700">Create a new account</button>
+      <button id="glGuest" type="button" class="w-full rounded-xl border border-brand-300 text-brand-700 font-bold py-3">Continue as guest (demo)</button>
+  </form>
+</div>
 
+<button id="glOut" type="button"
+  class="hidden fixed bottom-4 right-4 z-50 rounded-full bg-white border border-brand-300 px-4 py-2 text-xs font-bold text-brand-700">Log out</button>
+
+<script>
+(function () {
+  const el = id => document.getElementById(id);
+  const key = id => "gontobbo-acc-" + id;
+  const read = id => JSON.parse(localStorage.getItem(key(id)) || "null");
+  let user = null, creating = false;
+
+  async function hash(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).join(",");
+  }
+
+  // Save what is on the page into the logged-in account
+  function save() {
+    if (!user) return;
+    const acc = read(user);
+    if (!acc) return;
+    acc.data = {
+      name: el("studentName").value,
+      link: el("evidenceLink").value,
+      role: roleKey,
+      closed: [...closed],
+      quiz: liveQuizResult,
+      quizHtml: el("liveQuizResult").innerHTML,
+      roadmap: liveRoadmapData
+    };
+    localStorage.setItem(key(user), JSON.stringify(acc));
+  }
+
+  // Put the account's saved data back on the page
+  function open(id) {
+    const acc = read(id);
+    if (!acc) return;
+    const d = acc.data || { name: acc.name, link: "", role: "web", closed: [] };
+    el("studentName").value = d.name;
+    el("evidenceLink").value = d.link;
+    setRole(d.role);
+    updateEvidence();
+    closed = new Set(d.closed);
+    liveQuizResult = d.quiz || null;
+    liveRoadmapData = d.roadmap || null;
+    el("liveQuizResult").innerHTML = d.quizHtml || "";
+    renderLiveRoadmap();
+    renderDashboard();
+    renderSide();
+    user = id;
+    sessionStorage.setItem("gontobbo-user", id);
+    el("glScreen").style.display = "none";
+    el("glOut").classList.remove("hidden");
+  }
+
+    // Demo mode: skip login. user stays empty, so nothing is saved to an account
+  el("glGuest").onclick = function () {
+    el("glScreen").style.display = "none";
+    el("glOut").classList.remove("hidden");
+  };
+  el("glSwitch").onclick = function () {
+    creating = !creating;
+    el("glName").classList.toggle("hidden", !creating);
+    el("glTitle").textContent = creating ? "Create your account" : "Log in to Gontobbo";
+    el("glGo").textContent = creating ? "Create account" : "Log in";
+    el("glSwitch").textContent = creating ? "I already have an account" : "Create a new account";
+    el("glMsg").textContent = "";
+  };
+
+  el("glForm").onsubmit = async function (e) {
+    e.preventDefault();
+    const id = el("glId").value.trim().toLowerCase();
+    const name = el("glName").value.trim();
+    const msg = el("glMsg");
+    if (!id || (creating && !name)) { msg.textContent = "Please fill in every box."; return; }
+    const pass = await hash(id + ":" + el("glPass").value);
+    const acc = read(id);
+    if (creating) {
+      if (acc) { msg.textContent = "This ID already has an account. Log in instead."; return; }
+      localStorage.setItem(key(id), JSON.stringify({ name, pass }));
+    } else if (!acc || acc.pass !== pass) {
+      msg.textContent = "Wrong ID or password.";
+      return;
+    }
+    el("glForm").reset();
+    msg.textContent = "";
+    open(id);
+  };
+
+  // Log out: save, then reload so the next person starts clean
+  el("glOut").onclick = function () {
+    save();
+    sessionStorage.removeItem("gontobbo-user");
+    location.reload();
+  };
+
+  // Stop the landing page sample buttons from replacing the user's own info
+  const samplePreset = loadPreset;
+  loadPreset = function (type) {
+    if (!user) return samplePreset(type);
+    if (type === "data" && roleKey !== "data") setRole("data");
+  };
+
+  setInterval(save, 1000);
+  window.addEventListener("beforeunload", save);
+  const last = sessionStorage.getItem("gontobbo-user");
+  if (last) open(last);
+})();
+</script>
+</body>
+</html>
