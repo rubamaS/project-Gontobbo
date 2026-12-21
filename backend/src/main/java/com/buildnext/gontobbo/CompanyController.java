@@ -26,6 +26,8 @@ public class CompanyController {
         3, "Digital Marketer"
     );
 
+    private static final int CONTACT_FEE_PERCENT = 15;
+
     private final FinalResultRepository finals;
     private final StudentRepository students;
     private final CvRepository cvs;
@@ -109,16 +111,13 @@ public class CompanyController {
         return result;
     }
 
-    // contact fee: 25-50% of one month's salary. DEMO payment, no real money.
-    // body: {"studentId":1,"monthlySalary":40000,"feePercent":30,"company":"ABC Ltd"}
+    // contact fee: fixed 15% of one month's salary. DEMO payment, no real money.
+    // body: {"studentId":1,"monthlySalary":40000,"company":"ABC Ltd"}
     @PostMapping("/api/companies/contact")
     public Map<String, Object> contact(@RequestBody Map<String, Object> body) {
         Student s = passedStudent(body);
         double salary = salary(body);
-        int pct = 25;
-        if (body.get("feePercent") instanceof Number p) {
-            pct = Math.max(25, Math.min(50, p.intValue()));
-        }
+        int pct = CONTACT_FEE_PERCENT;
         double fee = Math.round(salary * pct) / 100.0;
         Map<String, Object> result = receipt(body, s, fee, "Contact fee: " + pct + "% of one month's salary");
         result.put("email", s.getEmail());
