@@ -484,7 +484,7 @@
     <span id="examTimerText" class="hidden mono text-xs px-3 py-1 rounded-full border bg-brand-50 text-brand-700 border-brand-200"></span>
       <p id="liveQuizStatus" class="text-xs text-slate-500">Press Start exam. The first request can take up to a minute if the server was asleep.</p>
   <div id="liveQuizBox" class="space-y-4"></div>
-  <div id="li2veQuizResult" class="space-y-2"></div>
+  <div id="liveQuizResult" class="space-y-2"></div>
   </div>
     </section>
 
@@ -2806,6 +2806,7 @@ function renderLiveRoadmap() {
             </div>
             <div class="text-[11px] text-slate-500">Importance in job ads: ${esc(s.importancePercent)}%</div>
             ${links ? `<ul class="list-disc pl-5 text-xs space-y-0.5">${links}</ul>` : '<div class="text-[11px] text-slate-400">Learning links coming soon</div>'}
+          ${(typeof gxMine === "function" && gxMine().has(String(s.skill).toLowerCase())) ? `<button data-skill="${esc(s.skill)}" onclick="openCourse(this.dataset.skill)" class="mt-1 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs">Open course</button>` : ""}
           </div>`;
         }).join("")}
       </div>`).join("");
@@ -2850,6 +2851,7 @@ function closeIntro() { $("intro").classList.add("hide"); const lp = $("screen-0
 <script src="merge.js"></script>
 <script src="courses.js"></script>
 <script src="visibility.js"></script>
+<script src="course-ui.js"></script>
 </body>
 </html> 
 

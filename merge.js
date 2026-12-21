@@ -68,22 +68,6 @@ buyCourses = async function () {
   }
 };
 
-payFinalExam = async function () {
-  const key = ecKey(), btn = document.getElementById("ecPayBtn");
-  const method = await choosePayment("Final exam", FINAL_FEE);
-  if (!method) return;
-  if (btn) btn.disabled = true;
-  try {
-    await apiPost("/api/pay", { item: "Final exam (" + method + ")", amount: FINAL_FEE, method });
-    ecPaid.add(key);
-    await renderExamCenter();
-  } catch (e) {
-    console.warn("Final exam payment failed:", e);
-    document.getElementById("ecStatus").textContent = "The demo payment did not work. Please try again.";
-    if (btn) btn.disabled = false;
-  }
-};
-
 /* ---------- 3. Company view with the real endpoints ---------- */
 let coSkill = "";
 let coList = [];
